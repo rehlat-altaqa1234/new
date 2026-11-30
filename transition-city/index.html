@@ -326,7 +326,6 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;
     <div class="cvInfo">
       <div><small>المادة</small><b>علوم</b></div>
       <div><small>الدرس</small><b>العناصر الانتقالية</b></div>
-      <div class="t"><small>المعلمة</small><b id="cvTeacher"></b></div>
     </div>
     <button class="btn pink cvGo" id="cvGo">ادخلي المدينة ✨</button>
   </div>
@@ -480,7 +479,7 @@ const lighten2=lighten;
 const $=id=>document.getElementById(id);
 function leaderIdx(){if(S.mode==="solo")return[];const A=active(),m=Math.max(...A.map(score));return m>0?A.map((s,i)=>score(s)===m?i:-1).filter(i=>i>=0):[];}
 function renderHeader(){
-  $("sub").innerHTML=`${CONFIG.lesson} · ${CONFIG.teacher}${S.mode?`<span class="modeTag">${S.mode==="solo"?"تحدٍّ فردي":"تحدٍّ جماعي"}</span>`:""}`;
+  $("sub").innerHTML=`${CONFIG.lesson}${S.mode?`<span class="modeTag">${S.mode==="solo"?"تحدٍّ فردي":"تحدٍّ جماعي"}</span>`:""}`;
   $("hint").textContent=S.mode==="solo"
     ?"اختاري الإجابة؛ كل إجابة صحيحة تضيف عنصرًا جديدًا لبرجك 🏗"
     :"اختاري إجابة المجموعة، ثم اضغطي «+ إجابة صحيحة» تحت البرج الفائز ليضيف عنصرًا";
@@ -677,7 +676,7 @@ function showWin(){
     <div class="confetti">${conf}</div>
     <img class="side l" src="${IMG.c03}" alt="" style="border-radius:20px"><img class="side r" src="${IMG.c13}" alt="" style="border-radius:20px">
     <h2>${S.mode==="solo"?"بطلة":"بطلات"} <span>العناصر</span> لهذا اليوم</h2>
-    <p style="margin:0;color:var(--muted)">${CONFIG.lesson} · ${CONFIG.teacher}</p>
+    <p style="margin:0;color:var(--muted)">${CONFIG.lesson}</p>
     <div class="podium">${pod}</div>
     <div class="certrow">${certs}</div>
     <div class="prow" style="justify-content:center;position:relative"><button class="btn green" id="closeWin">العودة للتحدي</button></div>
@@ -725,7 +724,7 @@ $("yesReset").onclick=()=>{S=fresh();save();$("confirmOv").hidden=true;renderAll
 function renderAll(){renderHeader();renderQ();renderStudents();}
 
 /* ===== الواجهة التعريفية ===== */
-$("cvTeacher").textContent=CONFIG.teacher;
+
 (()=>{const c=$("cover"),abs=[[6,12],[90,10],[4,70],[92,62],[50,4],[20,90],[78,92]];
   abs.forEach(([x,y],k)=>{const d=document.createElement("div");d.className="ab";d.style.left=x+"%";d.style.top=y+"%";d.style.animationDelay=(-k*.8)+"s";d.innerHTML=["Fe","Cu","Au","W","Cr","Ni","Pt"].map(e=>`<svg viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="6" fill="#fff" stroke="#8456cf" stroke-width="2.5"/><text x="20" y="27" font-size="16" text-anchor="middle" font-family="Arial" font-weight="900" fill="#8456cf">${e}</text></svg>`)[k%7];void(["#ffd54f","#80deea","#f48fb1","#b39ddb"][k%4]);c.appendChild(d);});})();
 $("cvGo").onclick=()=>{$("cover").hidden=true;if(!S.mode)showIntro();};
