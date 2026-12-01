@@ -1,7 +1,7 @@
 
 /* ===== محرك ألعاب العلوم · إعداد د. أفنان الطلحي ===== */
 const LS=window.LESSON;
-const CONFIG={teacher:"د. أفنان الطلحي",school:"الابتدائية والمتوسطة الأولى بصخيبرة",lesson:LS.lesson};
+const CONFIG={teacher:"د. أفنان الطلحي",school:"",lesson:LS.lesson};
 const Q=LS.Q, ITEMS=LS.ITEMS, ITEM_MSG=LS.MSG;
 const OK_MSG=LS.OK||[["إجابة صحيحة!","أضيفي جزءًا جديدًا 🌟"],["رائعة يا عالِمة!","إجابة دقيقة كالميزان ⚖️"],["أحسنتِ!","معلومة علمية متينة 💪"],["ممتازة!","فكرتك أضاءت التحدي 💡"],["إبداع!","هكذا يفكر العلماء 🔬"]];
 const NO_MSG=LS.NO||[["لا بأس!","العلماء يتعلمون من كل محاولة 🔁"],["قريبة جدًا!","السؤال القادم لكِ 💪"],["محاولة شجاعة!","كل تجربة تقرّبك من الاكتشاف 🌱"]];
@@ -271,9 +271,9 @@ function showCert(i,r){curCert=i;
     <div class="frame">
       <div class="top"><div><b>المملكة العربية السعودية</b><br>وزارة التعليم${CONFIG.school?"<br>"+CONFIG.school:""}</div><img src="${IMG.logo}" alt="وزارة التعليم" style="height:74px;width:auto"><div style="text-align:left">علوم<br>${hijri()}</div></div>
       <h2>${W.certTitle}</h2>
-      <div class="body">تشكر معلمة العلوم <b style="color:var(--pink)">${CONFIG.teacher}</b><br>${solo?"الطالبة":(s.name?"المجموعة":"")}<span class="who">${dn(s)}</span>${W.certDid}${solo?"":`<br><small>${RANKS[r]} بمجموع ${ar(score(s))} ${score(s)===1?"نقطة":"نقاط"}</small>`}<br>مع تمنياتنا بدوام التألق والنجاح 🌟</div>
+      <div class="body">تشكر معلمة العلوم<br>${solo?"الطالبة":(s.name?"المجموعة":"")}<span class="who">${dn(s)}</span>${W.certDid}${solo?"":`<br><small>${RANKS[r]} بمجموع ${ar(score(s))} ${score(s)===1?"نقطة":"نقاط"}</small>`}<br>مع تمنياتنا بدوام التألق والنجاح 🌟</div>
       <div><div class="pic">${certAvatar(s,i)}</div><span class="rank">${solo?W.owner:RANKS[r]}</span></div>
-      <div class="sign"><div><b>معلمة المادة</b>${CONFIG.teacher}</div><div style="text-align:left"><b>التوقيع</b>..............................</div></div>
+      <div class="sign"><div><b>معلمة المادة</b>..............................</div><div style="text-align:left"><b>التوقيع</b>..............................</div></div>
     </div>
     <div class="prow" style="justify-content:center;margin-top:12px"><button class="btn gold" id="saveCert">📥 حفظ الشهادة صورة</button><button class="btn green" id="closeCert">رجوع للتتويج</button></div>
   </div>`;
