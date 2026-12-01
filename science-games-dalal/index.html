@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة ألعاب العلوم · ثالث متوسط</title>
+<style>
+@font-face{font-family:"Almarai";src:url(fonts/almarai.ttf) format("truetype");font-weight:400}
+@font-face{font-family:"Almarai";src:url(fonts/almarai-bold.ttf) format("truetype");font-weight:800}
+:root{--bg:#fbf3f8;--ink:#3d2433;--mauve:#8456cf;--pink:#e46aa0;--teal:#1fa391}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Almarai",Tahoma,sans-serif;padding:14px 16px 40px;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:.5;background-image:radial-gradient(circle at 20px 20px,#f2c6de 3px,transparent 4px),radial-gradient(circle at 60px 60px,#dcc8f2 3px,transparent 4px);background-size:80px 80px}
+.wrap{max-width:1180px;margin:auto}
+header{display:flex;align-items:center;gap:16px;background:#fff;border-radius:24px;padding:14px 20px;box-shadow:0 6px 20px #8456cf1f;border:2px solid #f3dcea}
+header img{height:58px}
+header h1{margin:0;font-size:clamp(22px,3vw,36px);font-weight:800;line-height:1.3}
+header h1 span{color:var(--pink)}
+header p{margin:4px 0 0;color:var(--mauve);font-weight:800;font-size:clamp(14px,1.6vw,18px)}
+.intro{text-align:center;margin:22px auto 8px;max-width:760px;font-size:17px;line-height:1.9}
+.intro b{color:var(--teal)}
+h2{font-size:22px;margin:30px 4px 12px;display:flex;align-items:center;gap:10px}
+h2 .n{background:linear-gradient(135deg,var(--pink),var(--mauve));color:#fff;border-radius:12px;padding:2px 12px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+a.card{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:22px;padding:12px;border:2px solid #f3dcea;box-shadow:0 6px 16px #8456cf14;transition:transform .15s,box-shadow .15s}
+a.card:hover{transform:translateY(-4px);box-shadow:0 12px 26px #8456cf33}
+.pic{border-radius:16px;overflow:hidden;aspect-ratio:200/170;background:#f5eefb}
+.pic img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.card small{display:block;color:var(--mauve);font-weight:800;margin-top:10px;font-size:13px}
+.card h3{margin:2px 0 4px;font-size:20px}
+.card h3 span{color:var(--pink)}
+.card .go{display:inline-block;margin-top:6px;background:var(--teal);color:#fff;border-radius:12px;padding:6px 14px;font-weight:800;font-size:14px}
+footer{text-align:center;margin-top:36px;color:#9b7f92;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <img src="img/moe.png" alt="وزارة التعليم">
+ <div>
+  <h1>منصة ألعاب العلوم <span>· ثالث متوسط ف1</span></h1>
+  <p>إعداد أ. دلال نهار جبر</p>
+ </div>
+</header>
+<div class="intro">لكل درس لعبته الخاصة: <b>20 سؤالًا</b> من الدرس، تلعبينها <b>فرديًّا أو جماعيًّا</b>، وكل إجابة صحيحة تبني جزءًا من المشهد حتى تكتمل، ثم شهادة امتلاك باسم الطالبة 🏆</div>
+<div id="chapters"></div>
+<footer>منصة ألعاب العلوم · ثالث متوسط · الفصل الدراسي الأول 1448هـ</footer>
+</div>
+<script src="common.js"></script>
+<script>
+const CH=[
+ [1,"طبيعة العلم",["method","scientists","society"]],
+ [3,"تركيب الذرة",["atom","nucleus"]],
+ [4,"الجدول الدوري",["periodic","representative","transition"]],
+ [7,"أنشطة وعمليات في الخلية",["cell","division"]],
+ [8,"الوراثة",["dna","genetics"]]
+];
+const DYES={pb:["#f7a8d0","#8ec5f5"],py:["#c79bea","#ffe27a"],tp:["#7fe0d0","#f7a8d0"],mr:["#ff9e9e","#b9a5f0"],rb:["#ffab91","#ffe082"],pp:["#f06292","#ba68c8"]};
+const DEFS='<defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe082"/><stop offset="1" stop-color="#e0a21c"/></linearGradient><linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f9"/><stop offset="1" stop-color="#9aa6ad"/></linearGradient><linearGradient id="rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbd3d6"/><stop offset="1" stop-color="#d27e88"/></linearGradient><filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>';
+const load=s=>new Promise((ok,no)=>{window.LESSON=null;const e=document.createElement("script");e.src="lessons/"+s+".js";e.onload=()=>ok(window.LESSON);e.onerror=no;document.head.appendChild(e);});
+function thumb(LS,i){const BODY=LS.BODY||["#cfe9ff","#e6d9ff","#ffd9ea","#d8f5ee","#fff0c9","#dff1ff"];
+ const H={OL,lighten,spark,tx,DYES,BODY};const L={};let n=0;
+ for(let pass=0;pass<3;pass++)for(const it of LS.ITEMS){if(L[it.id]!==undefined)continue;if(it.lock&&L[it.lock]===undefined)continue;L[it.id]=it.colors?it.colors[n%it.colors.length]:true;n++;}
+ let svg;try{svg=LS.draw(L,i,H);}catch(e){svg="";}
+ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 210" width="200" height="210">${DEFS}${svg}</svg>`);}
+(async()=>{const box=document.getElementById("chapters");let k=0;
+ for(const [num,name,slugs] of CH){
+  const sec=document.createElement("section");sec.innerHTML=`<h2><span class="n">الفصل ${num.toLocaleString("ar-EG")}</span>${name}</h2><div class="grid"></div>`;box.appendChild(sec);
+  const g=sec.querySelector(".grid");
+  for(const s of slugs){let LS;try{LS=await load(s);}catch(e){continue;}if(!LS)continue;
+   const a=document.createElement("a");a.className="card";a.href="game.html?l="+s;
+   a.innerHTML=`<div class="pic"><img alt="" src="${thumb(LS,k++)}"></div><small>الدرس: ${LS.lessonName||""}</small><h3>${LS.title[0]} <span>${LS.title[1]}</span></h3><span class="go">ابدئي اللعب ◂</span>`;
+   g.appendChild(a);}
+ }})();
+</script>
+</body>
+</html>
