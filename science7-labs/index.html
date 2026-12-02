@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة مختبرات العلوم · أول متوسط</title>
+<style>
+@font-face{font-family:"Almarai";src:url(fonts/almarai.ttf) format("truetype");font-weight:400}
+@font-face{font-family:"Almarai";src:url(fonts/almarai-bold.ttf) format("truetype");font-weight:800}
+:root{--bg:#fbf3f8;--ink:#3d2433;--mauve:#8456cf;--pink:#e46aa0;--teal:#1fa391}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Almarai",Tahoma,sans-serif;padding:14px 16px 40px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:.5;background-image:radial-gradient(circle at 20px 20px,#f2c6de 3px,transparent 4px),radial-gradient(circle at 60px 60px,#dcc8f2 3px,transparent 4px);background-size:80px 80px}
+.wrap{max-width:1180px;margin:auto}
+header{display:flex;align-items:center;gap:16px;background:#fff;border-radius:24px;padding:14px 20px;box-shadow:0 6px 20px #8456cf1f;border:2px solid #f3dcea}
+header img{height:58px}
+header h1{margin:0;font-size:clamp(22px,3vw,36px);font-weight:800;line-height:1.3}
+header h1 span{color:var(--pink)}
+header p{margin:4px 0 0;color:var(--mauve);font-weight:800;font-size:clamp(14px,1.6vw,18px)}
+.intro{text-align:center;margin:22px auto 8px;max-width:780px;font-size:17px;line-height:1.9}
+.intro b{color:var(--teal)}
+h2{font-size:22px;margin:30px 4px 12px;display:flex;align-items:center;gap:10px}
+h2 .n{background:linear-gradient(135deg,var(--pink),var(--mauve));color:#fff;border-radius:12px;padding:2px 12px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+a.card{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:22px;padding:14px;border:2px solid #f3dcea;box-shadow:0 6px 16px #8456cf14;transition:transform .15s,box-shadow .15s;position:relative}
+a.card:hover{transform:translateY(-4px);box-shadow:0 12px 26px #8456cf33}
+.ico{height:120px;border-radius:16px;display:grid;place-items:center;font-size:64px;background:linear-gradient(135deg,#fde7f1,#efe6fd)}
+.card small{display:block;color:var(--mauve);font-weight:800;margin-top:10px;font-size:13px}
+.card h3{margin:2px 0 4px;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.chips span{font-size:12px;background:#f6f0fd;border-radius:8px;padding:2px 8px}
+.card .go{display:inline-block;margin-top:6px;background:var(--teal);color:#fff;border-radius:12px;padding:6px 14px;font-weight:800;font-size:14px}
+.done{position:absolute;top:10px;left:10px;background:var(--teal);color:#fff;border-radius:12px;padding:2px 10px;font-weight:800;font-size:13px}
+footer{text-align:center;margin-top:36px;color:#9b7f92;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <img src="img/moe.png" alt="وزارة التعليم">
+ <div>
+  <h1>منصة مختبرات العلوم <span>· أول متوسط ف1</span></h1>
+  <p>إعداد د. أفنان الطلحي</p>
+ </div>
+</header>
+<div class="intro">لكل درس <b>مختبره الافتراضي</b> بتجارب الكتاب: تجهّز الطالبة المواد، وتنفّذ الخطوات، وتُجري التجربة بنفسها، وتسجّل بياناتها، ثم تحلّل وتستنتج، وفي الختام <b>شهادة إنجاز المختبر</b> باسمها 🏆</div>
+<div id="chapters"></div>
+<footer>منصة مختبرات العلوم · أول متوسط · الفصل الدراسي الأول 1448هـ
+ <div style="margin-top:12px"><button id="ctB" style="font:inherit;font-size:13px;border:1.5px dashed #d9c5ea;background:transparent;color:#9b7f92;border-radius:12px;padding:4px 12px;cursor:pointer">📞 للتواصل</button>
+ <div id="ctV" hidden style="margin-top:8px;font-weight:800;color:#8456cf;font-size:16px">د. أفنان الطلحي · <a href="tel:0533340810" style="color:#1fa391;text-decoration:none" dir="ltr">0533340810</a></div></div>
+ <script>document.getElementById("ctB").onclick=()=>{const v=document.getElementById("ctV");v.hidden=!v.hidden}</script></footer>
+</div>
+<script>
+const CH=[
+ [1,"طبيعة العلم",["science","models","explain"]],
+ [2,"الحركة والقوى والآلات البسيطة",["motion","newton","machines"]],
+ [3,"المادة وتغيراتها",["physical","chemical"]],
+ [4,"الذرات والعناصر والجدول الدوري",["matter","mixtures"]],
+ [5,"الصخور والمعادن",["minerals","rocks"]],
+ [6,"القوى المشكلة للأرض",["plates","weathering"]]
+];
+const KN={launch:"تجربة استهلالية",lab:"تجربة",inq:"استقصاء",extra:"نشاط إثرائي",demo:"عرض عملي"};
+const load=s=>new Promise((ok,no)=>{window.LAB=null;const e=document.createElement("script");e.src="labs/"+s+".js";e.onload=()=>ok(window.LAB);e.onerror=no;document.head.appendChild(e);});
+(async()=>{const box=document.getElementById("chapters");
+ for(const [num,name,slugs] of CH){
+  const sec=document.createElement("section");sec.innerHTML=`<h2><span class="n">الفصل ${num.toLocaleString("ar-EG")}</span>${name}</h2><div class="grid"></div>`;box.appendChild(sec);
+  const g=sec.querySelector(".grid");
+  for(const s of slugs){let L;try{L=await load(s);}catch(e){continue;}if(!L)continue;
+   let st={};try{st=JSON.parse(localStorage.getItem("sci7-lab-"+s)||"{}")}catch(e){}
+   const n=L.exps.filter(x=>st[x.id]).length;
+   const a=document.createElement("a");a.className="card";a.href="lab.html?l="+s;
+   a.innerHTML=`${n===L.exps.length?'<span class="done">✓ مكتمل</span>':""}<div class="ico">${L.icon}</div><small>الدرس: ${L.lesson}</small><h3>${L.title}</h3><div class="chips">${L.exps.map(x=>`<span>${x.emoji} ${x.title}</span>`).join("")}</div><span class="go">ادخلي المختبر ◂</span>`;
+   g.appendChild(a);}
+ }})();
+</script>
+</body>
+</html>
