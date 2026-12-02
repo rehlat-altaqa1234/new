@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مختبرات العلوم</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+@font-face{font-family:"Almarai";src:url(fonts/almarai.ttf) format("truetype");font-weight:400}
+@font-face{font-family:"Almarai";src:url(fonts/almarai-bold.ttf) format("truetype");font-weight:800}
+:root{--bg:#fbf3f8;--ink:#3d2433;--mauve:#8456cf;--pink:#e46aa0;--teal:#1fa391;--sun:#f4b63f;--card:#fff;--line:#f0dcea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Almarai",Tahoma,sans-serif;font-size:17px;line-height:1.8}
+body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:.45;background-image:radial-gradient(circle at 20px 20px,#f2c6de 3px,transparent 4px),radial-gradient(circle at 60px 60px,#dcc8f2 3px,transparent 4px);background-size:80px 80px}
+.wrap{max-width:1100px;margin:auto;padding:12px 14px 60px}
+header{display:flex;align-items:center;gap:14px;background:#fff;border-radius:22px;padding:10px 16px;border:2px solid var(--line);box-shadow:0 6px 18px #8456cf18;flex-wrap:wrap}
+header img{height:50px}
+header .t{flex:1;min-width:200px}
+header h1{margin:0;font-size:clamp(22px,3vw,34px);font-weight:800;line-height:1.3}
+header h1 span{color:var(--pink)}
+header small{color:var(--mauve);font-weight:800}
+.home{background:var(--teal);color:#fff;text-decoration:none;border-radius:14px;padding:8px 14px;font-weight:800;font-size:15px;white-space:nowrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.tab{border:2px solid var(--line);background:#fff;border-radius:16px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:6px}
+.tab.on{background:linear-gradient(135deg,var(--pink),var(--mauve));color:#fff;border-color:transparent}
+.tab .ok{background:#fff;color:var(--teal);border-radius:50%;width:22px;height:22px;display:inline-grid;place-items:center;font-size:13px}
+.kind{display:inline-block;border-radius:10px;padding:2px 12px;font-weight:800;font-size:14px;color:#fff}
+.k-launch{background:#f08c3a}.k-lab{background:var(--teal)}.k-inq{background:var(--mauve)}.k-extra{background:var(--pink)}
+h2.et{font-size:clamp(22px,2.6vw,30px);margin:10px 0 2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.card{background:var(--card);border-radius:20px;border:2px solid var(--line);padding:14px 16px;box-shadow:0 4px 14px #8456cf10}
+.card h3{margin:0 0 8px;font-size:19px;display:flex;gap:8px;align-items:center}
+.full{grid-column:1/-1}
+.q{background:#f6f0fd;border-radius:14px;padding:8px 12px;font-weight:800;color:var(--mauve)}
+.mats{display:flex;flex-wrap:wrap;gap:8px}
+.mat{border:2px dashed #d9c5ea;background:#fff;border-radius:14px;padding:6px 10px;cursor:pointer;font:inherit;font-size:15px;color:var(--ink);display:flex;gap:6px;align-items:center;transition:.15s}
+.mat .e{font-size:22px}
+.mat.got{border-style:solid;border-color:var(--teal);background:#e8f8f4}
+.mat.got::after{content:"✓";color:var(--teal);font-weight:800}
+.safe{display:flex;flex-wrap:wrap;gap:8px}
+.safe span{background:#fff4e0;border:1.5px solid #f6c983;border-radius:12px;padding:3px 10px;font-size:14px}
+ol.steps{margin:0;padding-inline-start:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-bottom:1px dashed var(--line);cursor:pointer}
+ol.steps li::before{content:counter(s);min-width:28px;height:28px;border-radius:50%;background:#efe4fb;color:var(--mauve);display:grid;place-items:center;font-weight:800;font-size:14px;margin-top:2px}
+ol.steps li.done::before{content:"✓";background:var(--teal);color:#fff}
+ol.steps li.done{color:#8a7a86}
+.lock{position:relative}
+.lock.locked>.inner{filter:blur(2px) grayscale(.6);pointer-events:none;opacity:.55}
+.lock.locked::after{content:attr(data-msg);position:absolute;inset:50% 10% auto;transform:translateY(-50%);background:#fff;border:2px solid var(--sun);border-radius:16px;padding:10px;text-align:center;font-weight:800;color:#a06a00}
+.sim{background:linear-gradient(#fdfaff,#f4ecfb);border-radius:16px;padding:10px;min-height:120px}
+.sim svg{width:100%;height:auto;display:block}
+.btn{font:inherit;font-weight:800;border:0;border-radius:14px;padding:8px 16px;cursor:pointer;background:var(--teal);color:#fff;margin:4px}
+.btn.alt{background:var(--mauve)}.btn.pink{background:var(--pink)}.btn.sun{background:var(--sun);color:#3d2433}.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:6px}
+.note{background:#fffbe8;border-radius:12px;padding:6px 12px;margin-top:8px;font-size:15px;min-height:30px}
+table.data{width:100%;border-collapse:collapse;font-size:15px;background:#fff;border-radius:12px;overflow:hidden}
+table.data th{background:var(--teal);color:#fff;padding:6px;font-weight:800}
+table.data td{border:1px solid var(--line);padding:5px;text-align:center}
+table.data td input{width:100%;border:0;font:inherit;text-align:center;background:transparent}
+.mcq{margin:8px 0 14px}
+.mcq b{display:block;margin-bottom:6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opt{font:inherit;text-align:right;border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.opt.r{background:#e3f7ef;border-color:var(--teal)}.opt.w{background:#fde8ee;border-color:#e57399}
+.exp{font-size:14px;color:#6b5a66;margin-top:4px;display:none}
+.mcq.ans .exp{display:block}
+.concl{background:linear-gradient(135deg,#fff0f7,#f1e9ff);border-radius:16px;padding:12px 14px;display:none}
+.concl.show{display:block;animation:pop .4s}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.stamp{display:none;text-align:center;margin:12px 0}
+.stamp.show{display:block}
+.stamp .s{display:inline-block;border:4px double var(--teal);color:var(--teal);border-radius:16px;padding:6px 20px;font-weight:800;font-size:20px;transform:rotate(-4deg);background:#fff}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(140%);background:#fff;border:2px solid var(--teal);border-radius:18px;padding:10px 18px;font-weight:800;box-shadow:0 8px 24px #0002;transition:.35s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:#3d243380;display:none;place-items:center;z-index:60;padding:12px}
+.modal.show{display:grid}
+.mbox{background:#fff;border-radius:22px;padding:16px;max-width:860px;width:100%;max-height:96vh;overflow:auto;text-align:center}
+.cert{background:#fffdf7;border:3px solid var(--pink);border-radius:18px;padding:6px}
+.cert .in{border:2px solid var(--teal);border-radius:14px;padding:16px 22px}
+.cert .top{display:flex;justify-content:space-between;align-items:flex-start;font-size:13px;color:var(--teal);font-weight:800}
+.cert .top img{height:56px}
+.cert h2{font-size:clamp(24px,3.4vw,38px);margin:6px 0;color:var(--teal)}
+.cert h2 span{color:var(--pink)}
+.cert .who{display:block;font-size:clamp(24px,3vw,34px);color:var(--mauve);font-weight:800;margin:4px 0}
+.cert .big{font-size:56px;line-height:1}
+.cert .sign{display:flex;justify-content:space-between;margin-top:16px;font-size:15px}
+.cert .sign b{display:block;color:var(--teal)}
+input.name{font:inherit;border:2px solid var(--line);border-radius:12px;padding:8px 12px;width:min(320px,90%);text-align:center}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.opts{grid-template-columns:1fr}body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <img src="img/moe.png" alt="وزارة التعليم">
+ <div class="t"><h1 id="hT"></h1><small id="hS"></small></div>
+ <a class="home" href="index.html">🏠 المختبرات</a>
+</header>
+<div class="tabs" id="tabs"></div>
+<div id="exp"></div>
+<div class="stamp" id="allDone"><button class="btn sun" id="certBtn" style="font-size:20px;padding:10px 26px">🏆 شهادة إنجاز المختبر</button></div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="mbox">
+ <div id="certWrap"></div>
+ <div style="margin-top:10px"><input class="name" id="stName" placeholder="اكتبي اسمك هنا"> </div>
+ <div><button class="btn sun" id="saveC">📥 حفظ الشهادة صورة</button><button class="btn ghost" id="closeC">إغلاق</button></div>
+</div></div>
+<script>
+const TEACHER_LINE="تشكر معلمة العلوم";
+const qs=new URLSearchParams(location.search);const slug=(qs.get("l")||"method").replace(/[^a-z0-9-]/g,"");
+const $=s=>document.querySelector(s);
+const SND={ok:new Audio("snd/applause.mp3"),no:new Audio("snd/oh.mp3")};
+function play(k){Object.values(SND).forEach(a=>{a.pause();a.currentTime=0});SND[k].play().catch(()=>{})}
+function toast(t){const e=$("#toast");e.innerHTML=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),2600)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const KINDS={launch:["تجربة استهلالية","k-launch"],lab:["تجربة","k-lab"],inq:["استقصاء من واقع الحياة","k-inq"],extra:["نشاط إثرائي","k-extra"],demo:["عرض عملي","k-extra"]};
+function store(){try{return JSON.parse(localStorage.getItem("sci-lab-"+slug)||"{}")}catch(e){return{}}}
+function save(o){try{localStorage.setItem("sci-lab-"+slug,JSON.stringify(o))}catch(e){}}
+const S=document.createElement("script");S.src="labs/"+slug+".js";S.onload=boot;S.onerror=()=>{$("#exp").innerHTML='<div class="card">لم يتم العثور على المختبر.</div>'};document.head.appendChild(S);
+let LAB,cur=0;
+function boot(){LAB=window.LAB;document.title=LAB.title+" · مختبرات العلوم";
+ $("#hT").innerHTML=`${LAB.icon} ${LAB.title.replace(/^(\S+)/,"$1 <span>")}</span>`;
+ $("#hS").textContent=`ثالث متوسط · الفصل ${LAB.chapterName} · الدرس: ${LAB.lesson}`;
+ tabs();show(0)}
+function tabs(){const st=store();$("#tabs").innerHTML=LAB.exps.map((e,i)=>`<button class="tab ${i===cur?"on":""}" data-i="${i}">${e.emoji||"🧪"} ${e.title}${st[e.id]?'<span class="ok">✓</span>':""}</button>`).join("");
+ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>show(+b.dataset.i));
+ const all=LAB.exps.every(e=>st[e.id]);$("#allDone").classList.toggle("show",all)}
+function show(i){cur=i;tabs();const E=LAB.exps[i];const K=KINDS[E.kind]||KINDS.lab;
+ const el=$("#exp");
+ el.innerHTML=`
+ <h2 class="et"><span class="kind ${K[1]}">${K[0]}</span> ${E.title}</h2>
+ <div class="grid">
+  <div class="card"><h3>🎯 الهدف</h3><div>${E.goal}</div>${E.question?`<div class="q" style="margin-top:8px">❓ ${E.question}</div>`:""}</div>
+  <div class="card"><h3>🧺 المواد والأدوات <small style="font-size:13px;color:#9b7f92">(اضغطي لتجهيزها)</small></h3><div class="mats">${E.mats.map((m,k)=>`<button class="mat" data-k="${k}"><span class="e">${m[0]}</span>${m[1]}</button>`).join("")}</div>
+   ${E.safety&&E.safety.length?`<div style="margin-top:10px"><b style="font-size:15px">⚠ احتياطات السلامة</b><div class="safe">${E.safety.map(s=>`<span>${s}</span>`).join("")}</div></div>`:""}</div>
+  <div class="card full lock locked" id="stepsC" data-msg="🧺 جهّزي كل المواد أولًا"><div class="inner"><h3>👣 الخطوات <small style="font-size:13px;color:#9b7f92">(اضغطي على الخطوة بعد تنفيذها)</small></h3><ol class="steps">${E.steps.map(s=>`<li>${s}</li>`).join("")}</ol></div></div>
+  <div class="card full lock locked" id="simC" data-msg="👣 نفّذي الخطوات بالترتيب"><div class="inner"><h3>🔬 منطقة التجربة</h3><div class="sim" id="sim"></div><div class="note" id="note">${E.hint||"ابدئي التجربة 👇"}</div></div></div>
+  ${E.table?`<div class="card full lock locked" id="dataC" data-msg="🔬 أجري التجربة لتظهر البيانات"><div class="inner"><h3>📊 ${E.table.title||"جدول البيانات"}</h3><div style="overflow:auto"><table class="data"><thead><tr>${E.table.cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody id="tb"></tbody></table></div></div></div>`:""}
+  <div class="card full lock locked" id="anaC" data-msg="🔬 أكملي التجربة أولًا"><div class="inner"><h3>🧠 التحليل والاستنتاج</h3><div id="mcqs">${E.qs.map((q,k)=>{const o=shuffle(q[1].map((t,j)=>[t,j===0]));return `<div class="mcq" data-k="${k}"><b>${k+1}. ${q[0]}</b><div class="opts">${o.map(x=>`<button class="opt" data-r="${x[1]?1:0}">${x[0]}</button>`).join("")}</div><div class="exp">💡 ${q[2]}</div></div>`}).join("")}</div>
+   <div class="concl" id="concl"><b style="color:var(--teal)">✨ الاستنتاج:</b> ${E.conclusion}</div></div></div>
+ </div>
+ <div class="stamp" id="stamp"><span class="s">✓ أنجزتِ ${E.title}</span></div>`;
+ // materials
+ const got=new Set();el.querySelectorAll(".mat").forEach(b=>b.onclick=()=>{got.add(b.dataset.k);b.classList.add("got");if(got.size===E.mats.length){$("#stepsC").classList.remove("locked");toast("🧺 المواد جاهزة! ابدئي الخطوات")}});
+ // steps sequential
+ let sd=0;const lis=[...el.querySelectorAll("ol.steps li")];lis.forEach((li,k)=>li.onclick=()=>{if(k!==sd){toast("👣 نفّذي الخطوات بالترتيب");return}li.classList.add("done");sd++;if(sd===lis.length){$("#simC").classList.remove("locked");toast("🔬 منطقة التجربة جاهزة")}});
+ // sim
+ const api={
+  note:t=>{$("#note").innerHTML=t},
+  row:r=>{if(!E.table)return;const tb=$("#tb");tb.insertAdjacentHTML("beforeend",`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`);$("#dataC").classList.remove("locked")},
+  setRows:rows=>{if(!E.table)return;$("#tb").innerHTML=rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("");$("#dataC").classList.remove("locked")},
+  done:()=>{if(api._d)return;api._d=1;$("#anaC").classList.remove("locked");if(E.table)$("#dataC").classList.remove("locked");play("ok");toast("👏 أحسنتِ! أجيبي عن أسئلة التحليل")},
+  ok:()=>play("ok"),no:()=>play("no"),toast
+ };
+ try{E.sim($("#sim"),api)}catch(err){console.error(err);$("#sim").textContent="تعذر تشغيل التجربة"}
+ // mcq
+ let right=0;el.querySelectorAll(".mcq").forEach(m=>{m.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{if(m.classList.contains("ans"))return;
+  if(o.dataset.r==="1"){o.classList.add("r");m.classList.add("ans");right++;play("ok");
+   if(right===E.qs.length){$("#concl").classList.add("show");$("#stamp").classList.add("show");const st=store();st[E.id]=1;save(st);tabs();setTimeout(()=>$("#stamp").scrollIntoView({behavior:"smooth",block:"center"}),300)}}
+  else{o.classList.add("w");play("no");setTimeout(()=>o.classList.remove("w"),900)}})});
+ window.scrollTo({top:0,behavior:"smooth"})}
+// certificate
+function hijri(){try{return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(new Date())}catch(e){return""}}
+function certHTML(n){return `<div class="cert" id="cert"><div class="in">
+ <div class="top"><div style="text-align:right">المملكة العربية السعودية<br>وزارة التعليم</div><img src="img/moe.png"><div style="text-align:left">علوم · ثالث متوسط<br>${hijri()}</div></div>
+ <div class="big">${LAB.icon}</div>
+ <h2>شهادة إنجاز <span>${LAB.title}</span></h2>
+ <div>${TEACHER_LINE} الطالبة<span class="who">${n||"......................"}</span>على إنجاز جميع تجارب «${LAB.title}» في درس ${LAB.lesson} بكل جدارة 🔬<br>مع تمنياتنا بدوام التألق والنجاح 🌟</div>
+ <div class="sign"><div><b>معلمة المادة</b>..............................</div><div style="text-align:left"><b>التوقيع</b>..............................</div></div>
+ </div></div>`}
+$("#certBtn").onclick=()=>{$("#certWrap").innerHTML=certHTML($("#stName").value);$("#modal").classList.add("show");play("ok")};
+$("#stName").oninput=()=>{$("#certWrap").innerHTML=certHTML($("#stName").value)};
+$("#closeC").onclick=()=>$("#modal").classList.remove("show");
+$("#saveC").onclick=()=>{if(!window.html2canvas){toast("التقطي صورة للشاشة لحفظ الشهادة");return}html2canvas($("#cert"),{scale:2,backgroundColor:"#ffffff"}).then(c=>{const a=document.createElement("a");a.download="شهادة-"+LAB.title+".png";a.href=c.toDataURL("image/png");a.click()})};
+// shared drawing helpers for lab files
+const OL="#3d2433";
+function svg(w,h,inner){return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`}
+function T(x,y,t,s=14,c=OL,w=800,a="middle"){return `<text x="${x}" y="${y}" font-family="Almarai" font-size="${s}" fill="${c}" font-weight="${w}" text-anchor="${a}">${t}</text>`}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+</script>
+</body>
+</html>
