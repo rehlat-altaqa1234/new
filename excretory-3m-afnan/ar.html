@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>الواقع المعزز – الجهاز الإخراجي 💧</title>
+<link rel="stylesheet" href="assets/common.css">
+<link rel="stylesheet" href="assets/ar.css">
+<script src="assets/common.js"></script><script src="assets/live.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body data-winstart="1">
+<video id="cam" autoplay muted playsinline></video>
+<div id="nocam"><div>📷 اسمحي للمتصفح باستخدام الكاميرا لتظهر المجسّمات على طاولتك!<br><button class="btn g" style="margin-top:8px" onclick="retryCam()">تفعيل الكاميرا</button></div></div>
+<canvas id="gl"></canvas>
+<div id="flash" class="flash"></div>
+<div class="arbar"><img src="assets/img/logo.webp" alt=""><b>الواقع المعزز 💧 الجهاز الإخراجي<small>العلوم • ثالث متوسط • المعلمة: د. أفنان الطلحي</small></b><a href="index.html">⌂</a></div>
+<div class="artabs" id="artabs"></div>
+<div class="chips" id="chips"></div>
+<div class="tools"><button onclick="zoomBy(1.15)">＋</button><button onclick="zoomBy(.87)">－</button><button onclick="toggleSpin()">⟳</button><button onclick="flipCam()">⇄</button><button onclick="snap()">📸</button></div>
+<div class="arcard" id="arcard"></div>
+<div class="splash" id="splash" onclick="this.style.opacity=0;setTimeout(()=>this.remove(),500);ac();SFX.win()"><div class="lv-head"><img src="assets/stk2/s2_00.webp" alt=""><img src="assets/stk2/s2_15.webp" alt=""><img src="assets/stk2/s2_17.webp" alt=""><img src="assets/stk2/s2_18.webp" alt=""><img src="assets/stk2/s2_19.webp" alt=""><img src="assets/stk2/s2_21.webp" alt=""></div><h1>محطة التنقية على طاولتك</h1><p>وجّهي الكاميرا إلى المكتب…<br>اسحبي بإصبعك للتدوير، وقرّبي بإصبعين للتكبير 🤏</p><button class="btn g" style="margin-top:14px;font-size:18px">ابدئي الجولة ▶</button></div>
+<script type="module">
+import {setUpdater,root} from './assets/arcore.js';
+import {arUI} from './assets/arui.js';
+import {card,journey,ring,filterFlow,floaty,glow,label,THREE} from './assets/lmodels.js';
+const S=a=>a.map(k=>'assets/stk2/'+k+'.webp'),S1=k=>'assets/stk2/'+k+'.webp';
+const SCENES=[
+{tab:'① الجهاز البولي',title:'🫘 تابعي قطرة البول',text:'اضغطي عضوًا لتنتقل إليه القطرة… أو اتركيها تسير وحدها.',
+ quiz:{q:'أين يُخزَّن البول؟',o:['المثانة','الكلية','الحالب'],a:0,why:'تتسع لـ 400 – 600 مل.'},
+ build(api){const j=journey(S(['s4_06','s4_07','s4_09','s4_08','s4_10']),{color:0xF2D23A,tube:0xF9E79F});root.add(j);const T=['الكليتان: ترشّحان الدم وتكوّنان البول.','النيفرون: وحدة الترشيح؛ أكثر من مليون في كل كلية.','الحالبان: ينقلان البول من الكليتين إلى المثانة.','المثانة: عضو عضلي مرن يخزّن 400 – 600 مل.','الإحليل: يحمل البول خارج الجسم.'];
+  api.chipSet(['الكليتان','النيفرون','الحالبان','المثانة','الإحليل','▶ حرّة'],i=>{if(i===5){j.userData.free();api.setText('القطرة تسير وحدها…')}else{j.userData.goto(i);api.setText(T[i])}},5);setUpdater(dt=>j.userData.tick(dt))}},
+{tab:'② الترشيح',title:'🔬 ماذا يعبر المرشِّح؟',text:'اختاري مكوّنًا من مكوّنات الدم وتابعيه: دم منقّى أم بول؟',
+ quiz:{q:'ما الذي لا يُرشَّح في الترشيح الأول؟',o:['البروتينات وخلايا الدم','الماء','السكر'],a:0,why:'تبقى في الدم.'},
+ build(api){const T=[{id:'w',c:0x4AA8FF,r:.11,pass:1,ret:.9},{id:'s',c:0xffffff,r:.1,pass:1,ret:1},{id:'u',c:0xF2D23A,r:.1,pass:1,ret:0},{id:'p',c:0xB4622E,r:.16,pass:0},{id:'r',c:0xD9473B,r:.22,pass:0}];const f=filterFlow(S1('s2_16'),T);root.add(f);
+  const N=['الماء: يُرشَّح ويعود معظمه.','السكر: يُرشَّح ثم يعود كله إلى الدم.','الفضلات: تُرشَّح وتخرج في البول.','البروتينات: لا تُرشَّح.','خلايا الدم الحمراء: لا تُرشَّح.','كل المكوّنات معًا'];
+  api.chipSet(['الماء','السكر','الفضلات','البروتينات','خلايا الدم','الكل'],i=>{f.userData.show(i===5?null:T[i].id);api.setText(N[i])},5);setUpdater(dt=>f.userData.tick(dt))}},
+{tab:'③ من يُخرج ماذا؟',title:'♻ أجهزة الإخراج',text:'اختاري جهازًا لتعرفي ما يخلّص الجسم منه.',
+ quiz:{q:'تُخرج الرئتان:',o:['ثاني أكسيد الكربون وبخار الماء','البول','الأملاح'],a:0,why:'في أثناء الزفير.'},
+ build(api){const r=ring(S(['s4_03','s4_19','s2_05','s3_15']),3,1.9);root.add(r);const T=['الجهاز البولي: الماء الزائد والأملاح والفضلات (البول).','الجلد: الماء والأملاح وبعض الفضلات (العرق).','الجهاز التنفسي: ثاني أكسيد الكربون وبخار الماء.','الجهاز الهضمي: بقايا الطعام غير المهضوم.'];
+  api.chipSet(['البولي','الجلد','التنفسي','الهضمي'],i=>{r.userData.focus(i);api.setText(T[i])},0);r.userData.focus(0);setUpdater(dt=>r.userData.tick(dt))}},
+{tab:'④ توازن الماء',title:'☀️ يوم حار أم بارد؟',text:'اختاري الجو وراقبي كمية البول.',
+ quiz:{q:'في الجو الحار تقلّ كمية البول لأن:',o:['العرق يزداد','الكليتين تتوقفان','المثانة تكبر'],a:0,why:'فتعيد الكليتان امتصاص ماء أكثر.'},
+ build(api){const w=card(S1('s2_20'),2.4),u=card(S1('s2_19'),2.4);w.position.x=-2;u.position.x=2;root.add(w,u);let k=1;
+  api.chipSet(['☀️ يوم حار','❄ يوم بارد','💧 شربت كثيرًا'],i=>{k=[.55,1.3,1.5][i];api.setText(['يزيد العرق، فتقلّ كمية البول ويصبح مركّزًا.','يقلّ العرق، فتزيد كمية البول.','يرتفع الماء في الدم، فتزيد الكليتان كمية البول.'][i])},0);k=.55;
+  setUpdater(dt=>{u.scale.lerp(new THREE.Vector3(k,k,k),dt*3);w.rotation.y+=dt*.5})}},
+{tab:'⑤ كليتاي بخير',title:'🛡 صحة الجهاز البولي',text:'اشربي الماء بانتظام • قلّلي الملح • تجنّبي الأطعمة المضرة بالكليتين.',
+ quiz:{q:'علاج من فشلت كليتاه:',o:['الغسيل الكلوي','شرب العصير','الراحة'],a:0,why:'كلية اصطناعية ترشّح الدم.'},
+ build(api){const c=card(S1('s4_18'),3.6);root.add(c);const g=card(S1('s2_22'),2.6);g.position.set(3.2,-.4,-.5);root.add(g);setUpdater(floaty(c))}}
+];
+arUI(SCENES);
+</script>
+<script src="assets/stickers.js"></script>
+</body>
+</html>

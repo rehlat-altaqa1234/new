@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>الواقع المعزز – الجهاز الهضمي والمواد الغذائية 🍎</title>
+<link rel="stylesheet" href="assets/common.css">
+<link rel="stylesheet" href="assets/ar.css">
+<script src="assets/common.js"></script><script src="assets/live.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body data-winstart="1">
+<video id="cam" autoplay muted playsinline></video>
+<div id="nocam"><div>📷 اسمحي للمتصفح باستخدام الكاميرا لتظهر المجسّمات على طاولتك!<br><button class="btn g" style="margin-top:8px" onclick="retryCam()">تفعيل الكاميرا</button></div></div>
+<canvas id="gl"></canvas>
+<div id="flash" class="flash"></div>
+<div class="arbar"><img src="assets/img/logo.webp" alt=""><b>الواقع المعزز 🍎 الجهاز الهضمي والمواد الغذائية<small>العلوم • ثالث متوسط • المعلمة: د. أفنان الطلحي</small></b><a href="index.html">⌂</a></div>
+<div class="artabs" id="artabs"></div>
+<div class="chips" id="chips"></div>
+<div class="tools"><button onclick="zoomBy(1.15)">＋</button><button onclick="zoomBy(.87)">－</button><button onclick="toggleSpin()">⟳</button><button onclick="flipCam()">⇄</button><button onclick="snap()">📸</button></div>
+<div class="arcard" id="arcard"></div>
+<div class="splash" id="splash" onclick="this.style.opacity=0;setTimeout(()=>this.remove(),500);ac();SFX.win()"><div class="lv-head"><img src="assets/stk2/s1_05.webp" alt=""><img src="assets/stk2/s1_12.webp" alt=""><img src="assets/stk2/s1_14.webp" alt=""><img src="assets/stk2/s1_15.webp" alt=""><img src="assets/stk2/s1_17.webp" alt=""><img src="assets/stk2/s1_20.webp" alt=""></div><h1>رحلة اللقمة على طاولتك</h1><p>وجّهي الكاميرا إلى المكتب…<br>اسحبي بإصبعك للتدوير، وقرّبي بإصبعين للتكبير 🤏</p><button class="btn g" style="margin-top:14px;font-size:18px">ابدئي الجولة ▶</button></div>
+<script type="module">
+import {setUpdater,root} from './assets/arcore.js';
+import {arUI} from './assets/arui.js';
+import {card,journey,ring,filterFlow,floaty,glow,label,THREE} from './assets/lmodels.js';
+const S=a=>a.map(k=>'assets/stk2/'+k+'.webp'),S1=k=>'assets/stk2/'+k+'.webp';
+const SCENES=[
+{tab:'① رحلة اللقمة',title:'🍎 تابعي اللقمة في القناة الهضمية',text:'اضغطي محطة لتنتقل إليها اللقمة… أو اتركيها تسير وحدها.',
+ quiz:{q:'أين يحدث معظم الهضم الكيميائي؟',o:['الأمعاء الدقيقة','المريء','الأمعاء الغليظة'],a:0,why:'في الاثنا عشر تختلط العصارات بالكيموس.'},
+ build(api){const j=journey(S(['s3_11','s3_12','s3_13','s3_14','s3_15']));root.add(j);const T=['الفم: الأسنان تقطّع واللسان يخلط واللعاب يهضم النشا.','المريء: ينقل اللقمة بالحركة الدودية دون هضم.','المعدة: تمزج الطعام بالحمض والإنزيمات فيتكوّن الكيموس.','الأمعاء الدقيقة: يكتمل الهضم وتمتص الخملات الغذاء.','الأمعاء الغليظة: تمتص الماء وتتكوّن الفضلات.'];
+  api.chipSet(['الفم','المريء','المعدة','الدقيقة','الغليظة','▶ حرّة'],i=>{if(i===5){j.userData.free();api.setText('اللقمة تسير وحدها في رحلتها…')}else{j.userData.goto(i);api.setText(T[i])}},5);setUpdater(dt=>j.userData.tick(dt))}},
+{tab:'② الأعضاء الملحقة',title:'🫀 أعضاء لا يمرّ بها الطعام',text:'اختاري عضوًا لتعرفي كيف يساعد في الهضم.',
+ quiz:{q:'هل يمرّ الطعام داخل الكبد؟',o:['لا، فهو عضو ملحق','نعم'],a:0,why:'لكنه يفرز العصارة الصفراوية التي تفتّت الدهون.'},
+ build(api){const r=ring(S(['s3_18','s1_09','s1_04','s1_12']),3,1.9);root.add(r);const T=['الجهاز الهضمي: قناة هضمية + أعضاء ملحقة.','الكبد: يُنتج العصارة الصفراوية وتُخزَّن في الحويصلة الصفراوية.','البنكرياس: يفرز عصارة فيها إنزيمات تهضم البروتينات والكربوهيدرات والدهون.','الغدد اللعابية: ثلاث مجموعات تنتج نحو 1.5 لتر من اللعاب يوميًا.'];
+  api.chipSet(['الجهاز كاملًا','الكبد','البنكرياس','الغدد اللعابية'],i=>{r.userData.focus(i);api.setText(T[i])},0);r.userData.focus(0);setUpdater(dt=>r.userData.tick(dt))}},
+{tab:'③ الخملات',title:'🔬 داخل الأمعاء الدقيقة',text:'الخملات بروزات إصبعية تمتص المواد الغذائية إلى الدم.',
+ quiz:{q:'تزيد الخملات:',o:['مساحة سطح الامتصاص','سرعة البلع','إفراز اللعاب'],a:0,why:'فيُمتص الغذاء أسرع.'},
+ build(api){const f=filterFlow(S1('s1_06'),[{id:'a',c:0xF2C230,r:.12,pass:1,ret:1},{id:'b',c:0x2E7D7A,r:.12,pass:1,ret:1},{id:'c',c:0xB4622E,r:.12,pass:1,ret:1}]);root.add(f);api.setText('الجسيمات الملوّنة مواد غذائية مهضومة تُمتص عبر الخملات إلى الدم.');setUpdater(dt=>f.userData.tick(dt))}},
+{tab:'④ المواد الغذائية',title:'🥗 المجموعات الغذائية',text:'اختاري مادة غذائية لتظهر أمامكِ.',
+ quiz:{q:'المصدر الرئيس للطاقة:',o:['الكربوهيدرات','الماء','الأملاح'],a:0,why:'كالخبز والأرز والفواكه.'},
+ build(api){const r=ring(S(['s3_07','s1_19','s3_08','s3_09','s3_10','s3_06']),3.2,1.7);root.add(r);const T=['وجبة متوازنة: بروتين وكربوهيدرات وخضراوات.','الحبوب: كربوهيدرات تمدّنا بالطاقة.','الفواكه: سكريات بسيطة وفيتامينات وألياف.','الخضراوات: فيتامينات وأملاح وألياف.','منتجات الألبان: كالسيوم وبروتين.','الماء: 70% من كتلة الجسم، يُمتص دون هضم.'];
+  api.chipSet(['وجبة','حبوب','فواكه','خضراوات','ألبان','ماء'],i=>{r.userData.focus(i);api.setText(T[i])},0);r.userData.focus(0);setUpdater(dt=>r.userData.tick(dt))}},
+{tab:'⑤ غذائي صحتي',title:'🛡 عادات غذائية صحية',text:'تناولي غذاءً متوازنًا • اشربي الماء • امضغي الطعام جيدًا • ابتعدي عن الأطعمة السريعة.',
+ quiz:{q:'كم نحتاج من الماء يوميًا تقريبًا؟',o:['لترين','نصف لتر','خمسة لترات'],a:0,why:'من الشراب والأطعمة الغنية بالماء.'},
+ build(api){const c=card(S1('s3_20'),4);root.add(c);const g=card(S1('s1_11'),3.2);g.position.set(3.3,-.4,-.5);root.add(g);setUpdater(floaty(c))}}
+];
+arUI(SCENES);
+</script>
+<script src="assets/stickers.js"></script>
+</body>
+</html>

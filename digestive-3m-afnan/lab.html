@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مختبر رحلة اللقمة 🔬 الجهاز الهضمي والمواد الغذائية</title>
+<link rel="stylesheet" href="assets/common.css">
+<script src="assets/common.js"></script><script src="assets/live.js"></script>
+<style>
+.cv{width:100%;border-radius:18px;border:3px solid #BFDEDA;background:#F4FBFA;display:block}
+.pane{display:none}.pane.on{display:block;animation:pop .4s}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.stats div{flex:1;min-width:110px;background:#fff;border:2px solid #BFDEDA;border-radius:14px;padding:8px;text-align:center;font-size:13px}
+.stats b{display:block;font-size:20px;color:var(--old)}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.sel button{border:2px solid #BFDEDA;background:#fff;border-radius:14px;padding:8px 12px;font-weight:800;font-size:14px;color:var(--old)}
+.sel button.on{background:var(--ol);color:#fff;border-color:var(--ol)}
+label.r{display:block;font-weight:800;font-size:14px;margin-top:6px}
+input[type=range]{width:100%;accent-color:#B4622E}
+details{margin-top:6px}summary{cursor:pointer;color:#9A5A2B;font-weight:800}
+.rec{background:#FFF6D9;border:2px dashed #C98B4E;border-radius:14px;padding:8px;margin-top:8px;font-weight:800;text-align:center}
+.foods{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}
+.food{background:#fff;border:3px solid #BFDEDA;border-radius:16px;padding:8px;text-align:center;font-weight:800;cursor:pointer;user-select:none}
+.food.on{border-color:var(--gd);background:#FFF6D9}
+.food span{display:block;font-size:34px}
+</style>
+</head>
+<body data-decor="s1_12,s1_14,s1_17,s1_20,s1_16,s1_19">
+<div class="bgimg" style="background-image:url(assets/img/map.webp)"></div>
+<script>header('مختبر رحلة اللقمة 🔬','جرّبي… لاحظي… فسّري! • الجهاز الهضمي والمواد الغذائية')</script>
+<div class="wrap">
+<div class="tabs" id="tabs"><button class="on" data-p="0">🍞 إنزيم اللعاب</button><button data-p="1">🧻 اختبار الدهون</button><button data-p="2">🔬 سباق الامتصاص</button></div>
+
+<div class="card pane on" id="p0">
+<h2>🍞 هل يهضم اللعاب النشا؟</h2>
+<p>في الأنبوبين محلول نشا أضفنا إليه قطرات اليود فصار أزرق داكنًا (اليود يكشف النشا). أضيفي إلى أحدهما <b>لعابًا</b> وإلى الآخر <b>ماءً</b>، ثم راقبي اللون مع الوقت.</p>
+<div class="sel" id="s0"><button data-k="0" class="on">💧 أضيفي ماءً</button><button data-k="1">👄 أضيفي لعابًا</button><button data-k="2">💧+👄 الاثنين معًا</button></div>
+<canvas class="cv" id="c0" height="300"></canvas>
+<div class="stats"><div>الزمن<b id="t0">0 د</b></div><div>النشا المتبقي (أنبوب اللعاب)<b id="n0">100%</b></div><div>النشا المتبقي (أنبوب الماء)<b id="w0">100%</b></div></div>
+<div class="row"><button class="btn g" onclick="run0()">▶ ابدئي التجربة</button><button class="btn w" onclick="reset0()">↺ من جديد</button></div>
+<div class="note">❓ لماذا اختفى اللون الأزرق في أنبوب اللعاب فقط؟ <details><summary>💡 الإجابة</summary>لأن اللعاب يحتوي على إنزيمات تحلّل النشا جزئيًا وتحوّله إلى سكر؛ فلم يعد هناك نشا يتفاعل مع اليود. وهذا هو الهضم الكيميائي الذي يبدأ في الفم. أما الماء فلا يحتوي على إنزيم، فبقي النشا واللون الأزرق.</details></div>
+</div>
+
+<div class="card pane" id="p1">
+<h2>🧻 أيّ الأطعمة غنية بالدهون؟ (تجربة الكتاب ص 170)</h2>
+<p>اختاري الأطعمة التي تريدين وضعها على الكيس الورقي البني، ثم اضغطي «انتظري 30 دقيقة» وأبعدي الطعام… هل تركت بقعة شفافة؟</p>
+<div class="foods" id="foods"></div>
+<canvas class="cv" id="c1" height="260"></canvas>
+<div class="row"><button class="btn g" onclick="run1()">⏳ انتظري 30 دقيقة</button><button class="btn w" onclick="reset1()">↺ ورقة جديدة</button></div>
+<table class="t" style="margin-top:8px"><thead><tr><th>الطعام</th><th>البقعة الشفافة</th><th>الاستنتاج</th></tr></thead><tbody id="log1"></tbody></table>
+<div class="note">❓ علامَ تدلّ البقعة الشفافة على الورق؟ <details><summary>💡 الإجابة</summary>تدل على وجود الدهون في الطعام؛ فالدهون تنفذ في الورق وتجعله شفافًا. كلما كانت البقعة أكبر كان الطعام أغنى بالدهون، مثل رقائق البطاطس والفول السوداني والجبن، أما التفاح فغني بالماء ولا يترك بقعة دهنية.</details></div>
+</div>
+
+<div class="card pane" id="p2">
+<h2>🔬 سباق الامتصاص في الأمعاء الدقيقة</h2>
+<p>الخملات بروزات إصبعية في جدار الأمعاء الدقيقة. غيّري عدد الخملات وابدئي السباق: كم تحتاجين من الوقت لامتصاص 100 جزيء غذائي؟</p>
+<label class="r">عدد الخملات: <span id="vv">4</span></label><input type="range" id="vil" min="0" max="16" value="4">
+<canvas class="cv" id="c2" height="300"></canvas>
+<div class="stats"><div>الجزيئات الممتصة<b id="ab">0</b></div><div>الزمن<b id="at">0 ث</b></div><div>مساحة سطح الامتصاص<b id="as">×1</b></div></div>
+<div class="row"><button class="btn g" onclick="race()">▶ ابدئي السباق</button><button class="btn w" onclick="reset2()">↺ من جديد</button></div>
+<div class="rec" id="rec">🏆 أسرع زمن: لم يُسجَّل بعد</div>
+<div class="note">❓ لماذا تزيد الخملات سرعة الامتصاص؟ <details><summary>💡 الإجابة</summary>لأنها تزيد مساحة سطح الأمعاء الدقيقة الملامس للغذاء المهضوم، فتنتقل المواد الغذائية بكمية أكبر إلى الشعيرات الدموية داخل كل خملة، ثم إلى خلايا الجسم.</details></div>
+</div>
+</div>
+<script>girl();footer()</script>
+<script>
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));document.getElementById('p'+b.dataset.p).classList.add('on');SFX.click();draw0();draw1();draw2()});
+function cvs(id,h){return fitCanvas(document.getElementById(id),h)}
+/* ===== 1) إنزيم اللعاب ===== */
+let mode0=0,t0=0,run0h=null,st=[1,1];
+document.querySelectorAll('#s0 button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#s0 button').forEach(x=>x.classList.remove('on'));b.classList.add('on');mode0=+b.dataset.k;reset0();SFX.click()});
+function tube(x,X,cx,y0,h,level,label,col){x.fillStyle='#fff';x.strokeStyle='#7aa';x.lineWidth=3;x.beginPath();x.moveTo(cx-34,y0);x.lineTo(cx-34,y0+h-30);x.arc(cx,y0+h-30,34,Math.PI,0,true);x.lineTo(cx+34,y0);x.stroke();
+ x.save();x.beginPath();x.moveTo(cx-31,y0+50);x.lineTo(cx-31,y0+h-30);x.arc(cx,y0+h-30,31,Math.PI,0,true);x.lineTo(cx+31,y0+50);x.closePath();x.clip();x.fillStyle=col;x.fillRect(cx-40,y0+50,80,h);x.restore();
+ x.fillStyle='#1E5B5A';x.font='800 15px Almarai';x.textAlign='center';x.fillText(label,cx,y0+h+26)}
+function mix(a,b,k){return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')})`}
+function draw0(){const {x,w,h}=cvs('c0',300);x.clearRect(0,0,w,h);const blue=[38,40,120],clear=[245,238,200];
+ const L=mode0===0?['ماء + نشا + يود','ماء + نشا + يود']:mode0===1?['لعاب + نشا + يود','لعاب + نشا + يود']:['ماء + نشا + يود','لعاب + نشا + يود'];
+ const sal=mode0===0?[0,0]:mode0===1?[1,1]:[0,1];
+ [0,1].forEach(i=>tube(x,w,w*(i?.68:.32),20,220,1,L[i],mix(clear,blue,st[i])));
+ document.getElementById('n0').textContent=sal.includes(1)?Math.round(100*st[sal.indexOf(1)])+'%':'—';
+ document.getElementById('w0').textContent=sal.includes(0)?Math.round(100*st[sal.indexOf(0)])+'%':'—';
+ document.getElementById('t0').textContent=t0.toFixed(0)+' د'}
+function run0(){if(run0h)return;ac();SFX.pop();const sal=mode0===0?[0,0]:mode0===1?[1,1]:[0,1];
+ run0h=setInterval(()=>{t0+=.5;sal.forEach((s,i)=>{if(s)st[i]=Math.max(0,st[i]-.025)});draw0();if(t0>=20){clearInterval(run0h);run0h=null;
+   if(sal.includes(1)){SFX.ok();say('اختفى اللون الأزرق… اللعاب هضم النشا! 👄',3500)}else{SFX.no();say('ما زال أزرق… الماء لا يهضم النشا 💧',3500)}}},120)}
+function reset0(){clearInterval(run0h);run0h=null;t0=0;st=[1,1];draw0()}
+/* ===== 2) اختبار الدهون ===== */
+const F=[['🍟','رقائق البطاطس',.95],['🧀','الجبن',.7],['🥜','الفول السوداني',.85],['🍎','التفاح',.02],['🍞','الخبز',.12],['🧈','الزبدة',1],['🥕','الجزر',.01],['🍪','البسكويت',.55]];
+let pick=[],shown=false;
+document.getElementById('foods').innerHTML=F.map((f,i)=>`<div class="food" data-i="${i}"><span>${f[0]}</span>${f[1]}</div>`).join('');
+document.querySelectorAll('.food').forEach(d=>d.onclick=()=>{const i=+d.dataset.i;if(shown)reset1();if(pick.includes(i))pick=pick.filter(k=>k!==i);else if(pick.length<4)pick.push(i);else{toast('الورقة تتسع لأربعة أطعمة فقط');return}d.classList.toggle('on',pick.includes(i));SFX.pop();draw1()});
+function draw1(){const {x,w,h}=cvs('c1',260);x.clearRect(0,0,w,h);x.fillStyle='#C9A271';x.fillRect(10,10,w-20,h-20);x.strokeStyle='#9A7445';x.lineWidth=2;x.strokeRect(10,10,w-20,h-20);
+ pick.forEach((i,k)=>{const cx=(w/(pick.length+1))*(k+1),cy=h/2-10;
+  if(shown){const r=18+60*F[i][2];const g=x.createRadialGradient(cx,cy,2,cx,cy,r);g.addColorStop(0,'rgba(255,240,200,.85)');g.addColorStop(1,'rgba(255,240,200,0)');if(F[i][2]>.05){x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}}
+  else{x.font='46px serif';x.textAlign='center';x.fillText(F[i][0],cx,cy+16)}
+  x.fillStyle='#3b2a14';x.font='800 14px Almarai';x.textAlign='center';x.fillText(F[i][1],cx,h-28)})}
+function run1(){if(!pick.length){toast('اختاري طعامًا واحدًا على الأقل');return}ac();shown=true;SFX.tick();draw1();
+ document.getElementById('log1').innerHTML=pick.map(i=>`<tr><td>${F[i][0]} ${F[i][1]}</td><td>${F[i][2]>.5?'كبيرة':F[i][2]>.1?'صغيرة':'لا توجد'}</td><td>${F[i][2]>.5?'غني بالدهون':F[i][2]>.1?'قليل الدهون':'لا يحتوي على دهون تُذكر'}</td></tr>`).join('');
+ SFX.ok();say('البقعة الشفافة = دهون! 🧻',3000)}
+function reset1(){shown=false;pick=[];document.querySelectorAll('.food').forEach(d=>d.classList.remove('on'));document.getElementById('log1').innerHTML='';draw1()}
+/* ===== 3) سباق الامتصاص ===== */
+let vil=4,parts=[],absorbed=0,tt=0,raceH=null,best=null;
+document.getElementById('vil').oninput=e=>{vil=+e.target.value;document.getElementById('vv').textContent=vil;document.getElementById('as').textContent='×'+(1+vil*.6).toFixed(1);if(!raceH)draw2()};
+function draw2(){const {x,w,h}=cvs('c2',300);x.clearRect(0,0,w,h);
+ x.fillStyle='#FCE3DF';x.fillRect(0,h-90,w,90);x.fillStyle='#E5978B';
+ for(let i=0;i<vil;i++){const cx=(w/(vil+1))*(i+1);x.beginPath();x.moveTo(cx-14,h-90);x.lineTo(cx-14,h-90-110);x.arc(cx,h-200,14,Math.PI,0);x.lineTo(cx+14,h-90);x.fill();x.strokeStyle='#C0392B';x.lineWidth=2;x.beginPath();x.moveTo(cx,h-95);x.lineTo(cx,h-195);x.stroke()}
+ x.fillStyle='#9b1f19';x.font='800 14px Almarai';x.textAlign='center';x.fillText('جدار الأمعاء الدقيقة • الدم',w/2,h-40);
+ parts.forEach(p=>{x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,6,0,7);x.fill()})}
+function race(){if(raceH)return;ac();SFX.pop();parts=[];absorbed=0;tt=0;const {w,h}=cvs('c2',300);
+ for(let i=0;i<100;i++)parts.push({x:Math.random()*w,y:10+Math.random()*80,vx:(Math.random()-.5)*2,vy:Math.random()*1.5+.3,c:['#F2C230','#2E7D7A','#B4622E'][i%3]});
+ const rate=.004+vil*.0045;
+ raceH=setInterval(()=>{tt+=.05;parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y>h-100){p.vy=-Math.abs(p.vy)}if(p.y<5)p.vy=Math.abs(p.vy);
+   if(Math.random()<rate&&p.y>h-215){p.dead=true;absorbed++;if(absorbed%10===0)SFX.pop()}});parts=parts.filter(p=>!p.dead);
+   document.getElementById('ab').textContent=absorbed;document.getElementById('at').textContent=tt.toFixed(1)+' ث';draw2();
+   if(absorbed>=100||tt>60){clearInterval(raceH);raceH=null;SFX.win();confetti(80);if(absorbed>=100&&(best===null||tt<best)){best=tt;document.getElementById('rec').textContent=`🏆 أسرع زمن: ${tt.toFixed(1)} ث بـ ${vil} خملة`}
+     say(vil>=10?'خملات كثيرة = امتصاص أسرع! 🔬':'زيدي الخملات وجرّبي مرة أخرى…',3500)}},50)}
+function reset2(){clearInterval(raceH);raceH=null;parts=[];absorbed=0;tt=0;document.getElementById('ab').textContent=0;document.getElementById('at').textContent='0 ث';draw2()}
+addEventListener('resize',()=>{draw0();draw1();draw2()});
+setTimeout(()=>{draw0();draw1();draw2()},60);
+</script>
+<script src="assets/stickers.js"></script>
+</body>
+</html>
