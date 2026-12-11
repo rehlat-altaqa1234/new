@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>الواقع المعزز – المجال الكهربائي ⚡</title>
+<link rel="stylesheet" href="assets/common.css">
+<link rel="stylesheet" href="assets/ar.css">
+<script src="assets/common.js"></script><script src="assets/live.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body data-winstart="1">
+<video id="cam" autoplay muted playsinline></video>
+<div id="nocam"><div>📷 اسمحي للمتصفح باستخدام الكاميرا لتظهر المجسّمات على طاولتك!<br><button class="btn g" style="margin-top:8px" onclick="retryCam()">تفعيل الكاميرا</button></div></div>
+<canvas id="gl"></canvas>
+<div id="flash" class="flash"></div>
+<div class="arbar"><img src="assets/img/logo.webp" alt=""><b>الواقع المعزز ⚡ المجال الكهربائي<small>الفيزياء • ثاني ثانوي • المعلمة: د. أفنان الطلحي</small></b><a href="index.html">⌂</a></div>
+<div class="artabs" id="artabs"></div>
+<div class="chips" id="chips"></div>
+<div class="tools"><button onclick="zoomBy(1.15)">＋</button><button onclick="zoomBy(.87)">－</button><button onclick="toggleSpin()">⟳</button><button onclick="flipCam()">⇄</button><button onclick="snap()">📸</button></div>
+<div class="arcard" id="arcard"></div>
+<div class="splash" id="splash" onclick="this.style.opacity=0;setTimeout(()=>this.remove(),500);ac();SFX.win()"><div class="lv-head"><img src="assets/stk2/s6_G1.webp" alt=""><img src="assets/stk2/s6_rad_p.webp" alt=""><img src="assets/stk2/s6_dipole_b.webp" alt=""><img src="assets/stk2/s6_gauge.webp" alt=""><img src="assets/stk2/s6_eq_b.webp" alt=""><img src="assets/stk2/s6_scope.webp" alt=""></div><h1>مختبر الشحنات على طاولتك</h1><p>وجّهي الكاميرا إلى المكتب…<br>اسحبي بإصبعك للتدوير، وقرّبي بإصبعين للتكبير 🤏</p><button class="btn g" style="margin-top:14px;font-size:18px">ابدئي الجولة ▶</button></div>
+<script type="module">
+import {setUpdater,root} from './assets/arcore.js';
+import {arUI} from './assets/arui.js';
+import {card,journey,ring,filterFlow,floaty,glow,label,THREE} from './assets/lmodels.js';
+const S=a=>a.map(k=>'assets/stk2/'+k+'.webp'),S1=k=>'assets/stk2/'+k+'.webp';
+const SCENES=[
+{tab:'① شحنة الاختبار',title:'🎯 رحلة شحنة الاختبار',text:'اضغطي موقعًا لتنتقل إليه شحنة الاختبار… أو اتركيها تسير وحدها.',
+ quiz:{q:'شحنة الاختبار تكون:',o:['موجبة وصغيرة جدًا','سالبة وكبيرة','متعادلة'],a:0,why:'حتى لا تغيّر المجال المقاس.'},
+ build(api){const j=journey(S(['s6_rad_p','s6_gauge','s6_eq_b','s6_uniform','s6_dipole_b']),{color:0xD9473B,tube:0xF5B7B1});root.add(j);const T=['قرب الشحنة: المجال قوي والخطوط متقاربة.','نقيس القوة F المؤثرة في شحنة الاختبار.','نقسم: E = F / q′ بوحدة N/C.','بين لوحين: مجال منتظم.','بين موجبة وسالبة: خطوط منحنية.'];
+  api.chipSet(['قرب الشحنة','نقيس F','نحسب E','بين لوحين','ثنائي','▶ حرّة'],i=>{if(i===5){j.userData.free();api.setText('الشحنة تسير وحدها…')}else{j.userData.goto(i);api.setText(T[i])}},5);setUpdater(dt=>j.userData.tick(dt))}},
+{tab:'② خطوط المجال',title:'➕➖ أنماط الخطوط',text:'اختاري توزيعًا لتري نمط خطوط مجاله.',
+ quiz:{q:'خطوط المجال:',o:['لا تتقاطع أبدًا','تتقاطع عند الشحنات','تخرج من السالبة'],a:0,why:'للمجال اتجاه واحد عند كل نقطة.'},
+ build(api){const r=ring(S(['s6_rad_p','s6_rad_n','s6_dipole_b','s6_field_pp']),3,1.9);root.add(r);const T=['موجبة: خطوط شعاعية إلى الخارج.','سالبة: خطوط شعاعية إلى الداخل.','موجبة وسالبة: خطوط من الموجبة إلى السالبة.','موجبتان: الخطوط تتنافر وتترك منطقة خالية بينهما.'];
+  api.chipSet(['موجبة','سالبة','موجبة وسالبة','موجبتان'],i=>{r.userData.focus(i);api.setText(T[i])},0);r.userData.focus(0);setUpdater(dt=>r.userData.tick(dt))}},
+{tab:'③ المجال والبعد',title:'📏 ضاعفي البعد',text:'اختاري البعد وراقبي حجم المجال.',
+ quiz:{q:'عند مضاعفة البعد يصبح المجال:',o:['الربع','النصف','الضعف'],a:0,why:'E = Kq/r².'},
+ build(api){const s=card(S1('s6_rad_p'),2.2),g=card(S1('s6_gauge'),2.4);s.position.x=-2.2;g.position.x=2;root.add(s,g);let k=1;
+  api.chipSet(['r','2r','3r'],i=>{k=[1,.5,.36][i];api.setText(['عند r: المجال E.','عند 2r: المجال E/4.','عند 3r: المجال E/9.'][i])},0);
+  setUpdater(dt=>{g.scale.lerp(new THREE.Vector3(k,k,k),dt*3);s.rotation.y+=dt*.5})}},
+{tab:'④ فان دي جراف',title:'⚡ مولّد فان دي جراف',text:'حزام متحرك ينقل الشحنات من القاعدة (A) إلى القبة الفلزية (B)، فيقف الشعر لتنافر الشحنات المتشابهة.',
+ quiz:{q:'يقف الشعر لأن الشعرات:',o:['تكتسب شحنات متشابهة فتتنافر','تسخن','تتجاذب'],a:0,why:'وتصطف مع خطوط المجال.'},
+ build(api){const c=card(S1('s6_g_vdg'),3.6);root.add(c);const g=card(S1('s6_sphere_ch'),2.4);g.position.set(3.2,-.4,-.5);root.add(g);setUpdater(floaty(c))}},
+{tab:'⑤ البرق',title:'🌩 مجال يصنع شرارة',text:'تحتاج شرارة الهواء مجالًا نحو 3×10⁶ N/C… ومانعة الصواعق تفرّغ الشحنات بأمان إلى الأرض.',
+ quiz:{q:'المجال اللازم لشرارة في الهواء تقريبًا:',o:['3×10⁶ N/C','1×10³ N/C','10 N/C'],a:0,why:'الجدول 9-1.'},
+ build(api){const c=card(S1('s6_scope'),3.4);root.add(c);const g=card(S1('s6_g_idea'),2.6);g.position.set(3.2,-.4,-.5);root.add(g);setUpdater(floaty(c))}}
+];
+arUI(SCENES);
+</script>
+<script src="assets/stickers.js"></script>
+</body>
+</html>
