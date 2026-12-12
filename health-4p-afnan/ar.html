@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>الواقع المعزز – عاداتي الصحية 💪</title>
+<link rel="stylesheet" href="assets/common.css">
+<link rel="stylesheet" href="assets/ar.css">
+<script src="assets/common.js"></script><script src="assets/live.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body data-winstart="1">
+<video id="cam" autoplay muted playsinline></video>
+<div id="nocam"><div>📷 اسمحي للمتصفح باستخدام الكاميرا ليظهر عاداتي الصحية على طاولتك!<br><button class="btn g" style="margin-top:8px" onclick="retryCam()">تفعيل الكاميرا</button></div></div>
+<canvas id="gl"></canvas>
+<div id="flash" class="flash"></div>
+<div class="arbar"><img src="assets/img/logo.webp" alt=""><b>الواقع المعزز 💪 عاداتي الصحية<small>العلوم • رابع ابتدائي • المعلمة: د. أفنان الطلحي</small></b><a href="index.html">⌂</a></div>
+<div class="artabs" id="artabs"></div>
+<div class="chips" id="chips"></div>
+<div class="tools"><button onclick="zoomBy(1.15)">＋</button><button onclick="zoomBy(.87)">－</button><button onclick="toggleSpin()">⟳</button><button onclick="flipCam()">⇄</button><button onclick="snap()">📸</button></div>
+<div class="arcard" id="arcard"></div>
+<div class="splash" id="splash" onclick="this.style.opacity=0;setTimeout(()=>this.remove(),500);ac();SFX.win()"><div class="lv-head"><img src="assets/stk2/run.webp" alt=""><img src="assets/stk2/brush.webp" alt=""><img src="assets/stk2/heart.webp" alt=""><img src="assets/stk2/sleep.webp" alt=""></div><h1>عاداتي الصحية على طاولتك</h1><p>وجّهي الكاميرا إلى المكتب…<br>اسحبي بإصبعك للتدوير، وقرّبي بإصبعين للتكبير 🤏</p><button class="btn g" style="margin-top:14px;font-size:18px">ابدئي الرحلة ▶</button></div>
+<script>window.AR_STK=[['run','heart','soccer','basket'],['brush','fruit','shield','soaphands'],['sleep','heart','stretch','drink']];</script>
+<script type="module">
+import {THREE,root,setUpdater,label,glow} from './assets/arcore.js';
+import {arUI} from './assets/arui.js';
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5},o));
+function heart(){const s=new THREE.Shape();s.moveTo(0,-1.2);s.bezierCurveTo(-1.6,-.2,-1.4,1.2,0,.6);s.bezierCurveTo(1.4,1.2,1.6,-.2,0,-1.2);const geo=new THREE.ExtrudeGeometry(s,{depth:.6,bevelEnabled:true,bevelSize:.18,bevelThickness:.2,bevelSegments:6});geo.center();return new THREE.Mesh(geo,M(0xe53935,{roughness:.3}))}
+const SCENES=[
+{tab:'① القلب والرياضة',title:'❤ قلبي يتغيّر مع الحركة',text:'اختاري النشاط وراقبي سرعة نبض القلب.',
+ quiz:{q:'عند الركض تصبح نبضات القلب:',o:['أكثر','أقل','كما هي'],a:0,why:'فممارسة الرياضة تُحدث تغيّرات في الجسم.'},
+ build(api){const h=heart();root.add(h);const L=['🪑 جالسة','🚶‍♀️ أمشي','🏃‍♀️ أركض'],R=[1.2,1.8,2.6];let k=0;
+  api.chipSet(L,i=>{k=i;api.setText(['جالسة: نبضات أقل.','أمشي: تزداد النبضات.','أركض: أكثر النبضات! والرياضة تقوّي العضلات وتزيد كفاءة الجهاز التنفسي.'][i])},0);api.setText('جالسة: نبضات أقل.');
+  let ph=0;setUpdater((dt,t)=>{ph+=dt*R[k]*Math.PI*2;const s=1+.12*Math.max(0,Math.sin(ph))**8;h.scale.setScalar(s);h.rotation.y=Math.sin(t*.5)*.5})}},
+{tab:'② أسنان نظيفة',title:'🦷 أسناني تلمع',text:'اضغطي «🪥 فرشاة» لتزيلي بقايا الطعام والسكريات عن الأسنان.',
+ quiz:{q:'ننظّف أسناننا بالفرشاة والمعجون للوقاية من:',o:['التسوّس','الزكام','الحمّى'],a:0,why:'ونزور طبيب الأسنان بشكل دوري.'},
+ build(api){const g=new THREE.Group();root.add(g);const P=[];
+  for(let i=0;i<6;i++){const t=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.7,8,16),M(0xffffff,{roughness:.25}));const a=(i-2.5)*.38;t.position.set(Math.sin(a)*2.4,0,Math.cos(a)*2.4-2.4);g.add(t);
+   for(let j=0;j<4;j++){const p=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),M(0xf2c94c));p.position.copy(t.position).add(new THREE.Vector3((Math.random()-.5)*.5,(Math.random()-.3)*.8,.38));g.add(p);P.push(p)}}
+  const gum=new THREE.Mesh(new THREE.TorusGeometry(2.4,.35,12,48,Math.PI*.75),M(0xef9a9a));gum.rotation.set(Math.PI/2,0,Math.PI*1.125);gum.position.set(0,-.6,-2.4);g.add(gum);g.position.z=1.2;
+  let br=false;window._br=()=>{br=true;SFX.pop();api.setText('🪥 نفرك الأسنان بالفرشاة والمعجون بانتظام…')};api.chipSet([],()=>{});
+  setUpdater((dt,t)=>{g.rotation.y=Math.sin(t*.4)*.5;if(br){const p=P.find(q=>q.visible);if(p){p.scale.multiplyScalar(.9);if(p.scale.x<.1){p.visible=false;tone(1900,.03,'square',.03)}}else{br=false;confetti(80);api.setText('✨ أسنان نظيفة لامعة! نحافظ عليها بالتنظيف المنتظم.')}}})},
+ actions:[{l:'🪥 فرشاة',c:'g',f(){_br()}}]},
+{tab:'③ النوم المبكر',title:'😴 أنام مبكرًا',text:'اضغطي «🌙 نامي مبكرًا» وراقبي بطارية النشاط تمتلئ خلال 8 ساعات من النوم.',
+ quiz:{q:'يحتاج الجسم ليلًا من النوم تقريبًا إلى:',o:['8 ساعات','ساعتين','4 ساعات'],a:0,why:'والنوم المبكر يريح الجسم ويحافظ على حيويته ونشاطه.'},
+ build(api){const g=new THREE.Group();root.add(g);const moon=new THREE.Mesh(new THREE.SphereGeometry(.8,32,24),M(0xfff59d,{emissive:0xfff176,emissiveIntensity:.5}));moon.position.set(-2.2,1.6,0);g.add(moon);
+  const bat=new THREE.Mesh(new THREE.BoxGeometry(1.2,2.6,.6),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.35}));bat.position.set(1.8,0,0);g.add(bat);
+  const fill=new THREE.Mesh(new THREE.BoxGeometry(1,2.4,.5),M(0x43a047));fill.position.set(1.8,-1.2,0);fill.geometry.translate(0,1.2,0);fill.scale.y=.15;g.add(fill);
+  const clock=new THREE.Group();const face=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.15,40),M(0xffffff));face.rotation.x=Math.PI/2;clock.add(face);const hand=new THREE.Mesh(new THREE.BoxGeometry(.06,.7,.05),M(0x333333));hand.geometry.translate(0,.35,0);hand.position.z=.1;clock.add(hand);clock.position.set(-1.6,-1.2,0);g.add(clock);
+  let sl=false,h=0;window._sl=()=>{sl=true;h=0;SFX.pop();api.setText('🌙 نوم مبكر… الساعات تمرّ والبطارية تمتلئ')};api.chipSet([],()=>{});
+  setUpdater((dt,t)=>{g.rotation.y=Math.sin(t*.3)*.4;moon.position.y=1.6+Math.sin(t)*.1;if(sl){h+=dt*1.2;hand.rotation.z=-h/12*6.283;fill.scale.y=Math.min(1,.15+h/8*.85);fill.material.color.set(h>=8?0x43a047:(h>4?0xfbc02d:0xe53935));if(h>=8){sl=false;confetti(80);api.setText('☀ 8 ساعات من النوم… صحوتِ نشيطة لتستقبلي يومك الدراسي!')}}})},
+ actions:[{l:'🌙 نامي مبكرًا',c:'g',f(){_sl()}}]}
+];
+arUI(SCENES);
+</script>
+<script src="assets/stickers.js"></script>
+</body>
+</html>

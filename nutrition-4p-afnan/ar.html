@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>الواقع المعزز – الهرم الغذائي 🔺</title>
+<link rel="stylesheet" href="assets/common.css">
+<link rel="stylesheet" href="assets/ar.css">
+<script src="assets/common.js"></script><script src="assets/live.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body data-winstart="1">
+<video id="cam" autoplay muted playsinline></video>
+<div id="nocam"><div>📷 اسمحي للمتصفح باستخدام الكاميرا ليظهر الهرم الغذائي على طاولتك!<br><button class="btn g" style="margin-top:8px" onclick="retryCam()">تفعيل الكاميرا</button></div></div>
+<canvas id="gl"></canvas>
+<div id="flash" class="flash"></div>
+<div class="arbar"><img src="assets/img/logo.webp" alt=""><b>الواقع المعزز 🔺 الهرم الغذائي<small>العلوم • رابع ابتدائي • المعلمة: د. أفنان الطلحي</small></b><a href="index.html">⌂</a></div>
+<div class="artabs" id="artabs"></div>
+<div class="chips" id="chips"></div>
+<div class="tools"><button onclick="zoomBy(1.15)">＋</button><button onclick="zoomBy(.87)">－</button><button onclick="toggleSpin()">⟳</button><button onclick="flipCam()">⇄</button><button onclick="snap()">📸</button></div>
+<div class="arcard" id="arcard"></div>
+<div class="splash" id="splash" onclick="this.style.opacity=0;setTimeout(()=>this.remove(),500);ac();SFX.win()"><div class="lv-head"><img src="assets/stk2/basketgirl.webp" alt=""><img src="assets/stk2/pyramid.webp" alt=""><img src="assets/stk2/veg.webp" alt=""><img src="assets/stk2/milk.webp" alt=""></div><h1>الهرم الغذائي على طاولتك</h1><p>وجّهي الكاميرا إلى المكتب…<br>اسحبي بإصبعك للتدوير، وقرّبي بإصبعين للتكبير 🤏</p><button class="btn g" style="margin-top:14px;font-size:18px">ابدئي الرحلة ▶</button></div>
+<script>window.AR_STK=[['pyramid','veg','milk','fruitbowl'],['plate','egg','salmon','fruit'],['water','milk','pour','veg']];</script>
+<script type="module">
+import {THREE,root,setUpdater,label,glow} from './assets/arcore.js';
+import {arUI} from './assets/arui.js';
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55},o));
+const LV=[['الحبوب',0xe9b949,'مثل الخبز والأرز والمعكرونة؛ في قاعدة الهرم.'],['الخضروات والفواكه',0x66bb6a,'غنية بالفيتامينات والأملاح المعدنية.'],['اللحوم والأسماك',0xe57373,'غنية بالبروتينات التي تساعد على النمو.'],['الحليب ومشتقاته',0x64b5f6,'غني بالكالسيوم لتكوين العظام.'],['الدهون',0xffb74d,'في قمة الهرم؛ نتناولها بكميات قليلة.']];
+function pyramid(){const g=new THREE.Group(),P={};const H=[1.1,1,.9,.8,.7];let y=-2;const w0=4.6;
+ LV.forEach((l,i)=>{const top=w0*(1-(i+1)/5.6),bot=w0*(1-i/5.6);const m=new THREE.Mesh(new THREE.CylinderGeometry(top/1.414,bot/1.414,H[i],4,1),M(l[1]));m.rotation.y=Math.PI/4;m.position.y=y+H[i]/2;y+=H[i];g.add(m);P[l[0]]=m});return {g,P}}
+const SCENES=[
+{tab:'① الهرم الغذائي',title:'🔺 الهرم الغذائي',text:'اختاري مجموعة لتبرز وتتعرّفي عليها.',
+ quiz:{q:'المجموعة التي في قاعدة الهرم الغذائي:',o:['الحبوب','الدهون','الحليب'],a:0,why:'والدهون في القمة بكميات قليلة.'},
+ build(api){const {g,P}=pyramid();root.add(g);const names=LV.map(l=>l[0]);let pick=names[0];
+  api.chipSet(names,i=>{pick=names[i];api.setText('<b>'+pick+'</b>: '+LV[i][2])},0);api.setText('<b>الحبوب</b>: '+LV[0][2]);
+  setUpdater((dt,t)=>{for(const k in P){const on=k===pick;P[k].material.emissive=new THREE.Color(on?0xffffff:0);P[k].material.emissiveIntensity=on?.25+.15*Math.sin(t*5):0;P[k].scale.x=P[k].scale.z=on?1.08:1}g.rotation.y+=dt*.3})}},
+{tab:'② طبق متوازن',title:'🍽 طبقي المتوازن',text:'اضغطي «➕ أضيفي» لتضعي في الطبق طعامًا من كل مجموعة غذائية.',
+ quiz:{q:'تكون الوجبة متوازنة عندما:',o:['تحتوي على جميع أنواع الغذاء بكميات مناسبة','تحتوي على صنف واحد','تكثر فيها الحلوى'],a:0,why:'فالجسم يحتاج إلى جميع أنواع الغذاء.'},
+ build(api){const g=new THREE.Group();root.add(g);const plate=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.2,.25,48),M(0xffffff,{roughness:.2}));plate.position.y=-.8;g.add(plate);
+  const F=[()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1,.5,.8),M(0xd4a256));return [m,'خبز: حبوب']},()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.45,24,16),M(0xd32f2f));return [m,'تفاحة: فواكه']},()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.5,16,12),M(0x388e3c));m.scale.set(1,.7,1);return [m,'خضروات']},
+   ()=>{const m=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.8,6,12),M(0xff8a65));m.rotation.z=Math.PI/2;return [m,'سمك: بروتينات']},()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,1,24),M(0xfafafa));return [m,'حليب: كالسيوم']}];
+  let n=0;window._add=()=>{if(n>=F.length){api.setText('🏆 طبق متوازن! فيه جميع أنواع الغذاء بكميات مناسبة.');confetti(80);return}const [m,lab]=F[n]();const a=n/F.length*6.283;m.position.set(Math.cos(a)*1.4,-.3,Math.sin(a)*1.4);m.scale.multiplyScalar(.01);m.userData.grow=1;g.add(m);n++;SFX.pop();api.setText('➕ '+lab)};api.chipSet([],()=>{});
+  setUpdater((dt,t)=>{g.rotation.y+=dt*.3;g.children.forEach(c=>{if(c.userData.grow&&c.scale.x<1){c.scale.multiplyScalar(1.15);if(c.scale.x>1)c.scale.setScalar(1)}})})},
+ actions:[{l:'➕ أضيفي',c:'g',f(){_add()}}]},
+{tab:'③ الماء في جسمي',title:'💧 الماء ثلثا جسمي',text:'اضغطي «💧 اشربي» وراقبي الماء يملأ ثلثي الجسم تقريبًا.',
+ quiz:{q:'يشكّل الماء من جسم الإنسان تقريبًا:',o:['الثلثين','الربع','العُشر'],a:0,why:'ويساعد على الهضم والتخلّص من الفضلات.'},
+ build(api){const g=new THREE.Group();root.add(g);const body=new THREE.Mesh(new THREE.CapsuleGeometry(1,2.4,8,24),new THREE.MeshPhysicalMaterial({color:0xffe0cc,transparent:true,opacity:.35,roughness:.2}));g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.75,28,20),new THREE.MeshPhysicalMaterial({color:0xffe0cc,transparent:true,opacity:.35}));head.position.y=2.6;g.add(head);
+  const w=new THREE.Mesh(new THREE.CylinderGeometry(.92,.92,4.2,32),M(0x29b6f6,{transparent:true,opacity:.75}));w.geometry.translate(0,2.1,0);w.position.y=-2.1;w.scale.y=.02;g.add(w);
+  let on=false;window._dr=()=>{on=true;SFX.pop();api.setText('💧 نشرب الماء النقي والسوائل، ونأكل الخضروات والفواكه…')};api.chipSet([],()=>{});
+  setUpdater((dt,t)=>{g.rotation.y=Math.sin(t*.4)*.5;if(on&&w.scale.y<.667){w.scale.y+=dt*.15;if(w.scale.y>=.667){on=false;confetti(80);api.setText('✔ الماء يشكّل ثلثي جسم الإنسان تقريبًا؛ يساعد على الهضم، والتخلّص من الفضلات، وثبات حرارة الجسم.')}}})},
+ actions:[{l:'💧 اشربي',c:'g',f(){_dr()}}]}
+];
+arUI(SCENES);
+</script>
+<script src="assets/stickers.js"></script>
+</body>
+</html>

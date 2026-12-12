@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مختبر الوقاية 🔬 العدوى وانتقالها</title>
+<link rel="stylesheet" href="assets/common.css">
+<script src="assets/common.js"></script><script src="assets/live.js"></script>
+<style>
+.cv{width:100%;border-radius:18px;border:3px solid #F2C3D0;background:#FFF7F9;display:block;touch-action:manipulation}
+.pane{display:none}.pane.on{display:block;animation:pop .4s}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.stats div{flex:1;min-width:110px;background:#fff;border:2px solid #F2C3D0;border-radius:14px;padding:8px;text-align:center;font-size:13px}
+.stats b{display:block;font-size:20px;color:var(--old)}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.sel button{border:2px solid #F2C3D0;background:#fff;border-radius:14px;padding:8px 12px;font-weight:800;font-size:14px;color:var(--old)}
+.sel button.on{background:var(--ol);color:#fff;border-color:var(--ol)}
+details{margin-top:6px}summary{cursor:pointer;color:#9C2C55;font-weight:800}
+.rec{background:#FFF6D9;border:2px dashed #D9708F;border-radius:14px;padding:8px;margin-top:8px;font-weight:800;text-align:center}
+.labstk{display:flex;justify-content:center;gap:14px;margin:-4px 0 6px}.labstk img{height:78px;filter:drop-shadow(0 5px 6px rgba(0,0,0,.25));animation:lvFloat 4s ease-in-out infinite}
+input[type=range]{width:100%;accent-color:#C2185B}
+label.rl{display:block;font-weight:800;color:var(--old);margin-top:6px}
+</style>
+</head>
+<body data-decor="viruses,shield2,mask,sanitizer,soaphands,novirus">
+<div class="bgimg" style="background-image:url(assets/img/map.webp)"></div>
+<script>header('مختبر الوقاية 🔬','نجرّب… نلاحظ… ونكتشف: العدوى وانتقالها')</script>
+<div class="wrap">
+<div class="tabs" id="tabs"><button class="on" data-p="0">🤧 رذاذ العطاس</button><button data-p="1">🧼 غسل اليدين</button><button data-p="2">⚪ خلايا الدم البيضاء</button></div>
+
+<div class="pane on" id="p0"><div class="card">
+<div class="labstk"><img src="assets/stk2/sneeze.webp" alt=""><img src="assets/stk2/elbow.webp" alt=""></div>
+<h2>🤧 إلى أين يصل رذاذ العطاس؟</h2>
+<p>اختاري طريقة العطاس، ثم اضغطي «عطسة!» وراقبي الرذاذ (النقاط الخضراء): كم منه يصل إلى زميلتك؟</p>
+<div class="sel" id="way0"><button class="on" data-w="open">😮 بلا تغطية</button><button data-w="elbow">💪 في المرفق</button><button data-w="tissue">🧻 في منديل</button></div>
+<canvas class="cv" id="c0" width="900" height="400"></canvas>
+<div class="row" style="justify-content:center;margin-top:8px"><button class="btn g" onclick="sneeze0()">🤧 عطسة!</button><button class="btn w" onclick="reset0()">↺ من جديد</button></div>
+<div class="stats"><div>رذاذ وصل إلى زميلتي<b id="a0">0</b></div><div>رذاذ احتُجز<b id="b0">0</b></div><div>عدد العطسات<b id="n0">0</b></div></div>
+<div class="rec" id="r0">جرّبي الطرق الثلاث وقارني النتائج…</div>
+<details><summary>❓ لماذا نغطّي الفم والأنف عند العطاس؟</summary><p>لأن الرذاذ ينتقل في الهواء لمسافات، فتصل مسببات المرض إلى عين أو أنف أو فم الشخص المقابل وتسبّب له العدوى.</p></details>
+</div></div>
+
+<div class="pane" id="p1"><div class="card">
+<div class="labstk"><img src="assets/stk2/handwash.webp" alt=""><img src="assets/stk2/soaphands.webp" alt=""></div>
+<h2>🧼 الماء وحده أم الماء والصابون؟</h2>
+<p>على اليد جراثيم لا نراها بأعيننا (أظهرناها لكِ بالبنفسجي). اختاري طريقة الغسل، ثم اضغطي مطوّلًا على «افركي» وراقبي العدّاد.</p>
+<div class="sel" id="way1"><button class="on" data-w="water">💧 ماء فقط</button><button data-w="soap">🧼 ماء وصابون</button></div>
+<canvas class="cv" id="c1" width="900" height="420"></canvas>
+<div class="row" style="justify-content:center;margin-top:8px"><button class="btn g" id="rub">🫧 اضغطي مطوّلًا: افركي</button><button class="btn w" onclick="reset1()">↺ يد جديدة</button></div>
+<div class="stats"><div>جراثيم باقية<b id="g1">0</b></div><div>زمن الفرك<b id="t1">0 ث</b></div><div>النتيجة<b id="s1">—</b></div></div>
+<div class="note">💡 النظافة وغسل اليدين بالماء والصابون من أهم طرق الوقاية من انتقال العدوى.</div>
+<details><summary>❓ كيف تُسهم النظافة في منع انتشار المرض؟</summary><p>تزيل الأوساخ ومسببات المرض عن الأيدي والأدوات، فلا تنتقل إلى أجسامنا عند الأكل أو لمس الوجه.</p></details>
+</div></div>
+
+<div class="pane" id="p2"><div class="card">
+<div class="labstk"><img src="assets/stk2/ph_wbc.webp" alt=""><img src="assets/stk2/shieldgirl.webp" alt=""></div>
+<h2>⚪ أنتِ خلية دم بيضاء!</h2>
+<p>دخلت جراثيم إلى الجسم من جرح صغير في الجلد. حرّكي إصبعك (أو الفأرة) لتقود خلية الدم البيضاء وتقضي على الجراثيم قبل أن تتكاثر!</p>
+<div class="sel" id="way2"><button class="on" data-w="0">بلا تطعيم</button><button data-w="1">💉 بعد التطعيم</button></div>
+<canvas class="cv" id="c2" width="900" height="420"></canvas>
+<div class="row" style="justify-content:center;margin-top:8px"><button class="btn g" onclick="start2()">▶ ابدئي</button></div>
+<div class="stats"><div>جراثيم قُضي عليها<b id="k2">0</b></div><div>جراثيم في الجسم<b id="m2">0</b></div><div>الحالة<b id="h2">—</b></div></div>
+<div class="note">💡 خلايا الدم البيضاء تتجوّل باستمرار في الجسم بحثًا عن مسببات الأمراض لمحاربتها. والتطعيم يكوّن مناعة اصطناعية فيصبح الجسم مستعدًّا للتصدّي للمرض (في المحاكاة: خلايا أكثر).</div>
+<details><summary>❓ ما خط الدفاع الأول عن الجسم؟</summary><p>الجلد؛ يمنع دخول مسببات الأمراض، والإفرازات كالدمع ومخاط الأنف وشمع الأذن واللعاب والعصارة المعدية تساعد على حماية الجسم.</p></details>
+</div></div>
+</div>
+<script>girl();footer()</script>
+<script>
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));document.getElementById('p'+b.dataset.p).classList.add('on');SFX.click()});
+function selGroup(id,cb){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');SFX.click();cb(b.dataset.w)})}
+const R=(a,b)=>a+Math.random()*(b-a);
+function img(n){const i=new Image();i.src='assets/stk2/'+n+'.webp';return i}
+function germ(x,X,Y,r,c){x.fillStyle=c;x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.strokeStyle=c;x.lineWidth=2;for(let k=0;k<8;k++){const a=k*Math.PI/4;x.beginPath();x.moveTo(X+Math.cos(a)*r,Y+Math.sin(a)*r);x.lineTo(X+Math.cos(a)*(r+5),Y+Math.sin(a)*(r+5));x.stroke()}
+ x.fillStyle='#fff';x.beginPath();x.arc(X-r*.3,Y-r*.2,r*.18,0,7);x.arc(X+r*.3,Y-r*.2,r*.18,0,7);x.fill()}
+/* ---------- 0: العطاس ---------- */
+const x0=document.getElementById('c0').getContext('2d');const sA=img('sneeze'),sB=img('girl_point');
+let way0='open',D0=[],hit=0,held=0,ns=0,res0={};selGroup('way0',w=>way0=w);
+function reset0(){D0=[];hit=0;held=0;ns=0;res0={};upd0();document.getElementById('r0').textContent='جرّبي الطرق الثلاث وقارني النتائج…'}
+function upd0(){document.getElementById('a0').textContent=hit;document.getElementById('b0').textContent=held;document.getElementById('n0').textContent=ns}
+function sneeze0(){ac();SFX.pop();ns++;res0[way0]=res0[way0]||{h:0,b:0};for(let i=0;i<70;i++){D0.push({x:215,y:R(150,175),vx:R(4,10),vy:R(-2.2,2.2),w:way0,life:0,st:0})}upd0()}
+function draw0(){const x=x0;x.clearRect(0,0,900,400);
+ x.fillStyle='#FFF7F9';x.fillRect(0,0,900,400);x.fillStyle='#F8E1E8';x.fillRect(0,350,900,50);
+ if(sA.complete)x.drawImage(sA,40,120,190,190*sA.height/sA.width);if(sB.complete){const h=260;x.drawImage(sB,720,345-h,h*sB.width/sB.height,h)}
+ x.font='bold 18px Almarai';x.fillStyle='#8E1B3E';x.textAlign='center';x.fillText('زميلتي',785,385);x.fillText('أنا',130,385);
+ if(way0==='elbow'){x.fillStyle='rgba(255,255,255,.9)';x.strokeStyle='#E8B4C4';x.lineWidth=3;x.beginPath();x.ellipse(230,165,22,46,0,0,7);x.fill();x.stroke()}
+ if(way0==='tissue'){x.fillStyle='#fff';x.strokeStyle='#D9708F';x.lineWidth=2;x.fillRect(214,128,30,74);x.strokeRect(214,128,30,74)}
+ for(const d of D0){if(d.st)continue;d.x+=d.vx;d.y+=d.vy;d.vy+=.04;d.life++;
+  if((d.w==='elbow'&&d.x>222)||(d.w==='tissue'&&d.x>214)){d.st=2;held++;res0[d.w].b++;continue}
+  if(d.x>720&&d.y>90&&d.y<340){d.st=1;hit++;res0[d.w].h++;continue}
+  if(d.y>350||d.x>900){d.st=3;continue}
+  x.fillStyle='rgba(76,175,80,.85)';x.beginPath();x.arc(d.x,d.y,4,0,7);x.fill()}
+ const live=D0.filter(d=>!d.st).length;if(D0.length&&!live){D0=[];upd0();
+  const t=res0[way0];const msg={open:'😮 بلا تغطية: وصل '+t.h+' من الرذاذ إلى زميلتك! هكذا تنتقل العدوى بالعطاس.',elbow:'💪 في المرفق: احتُجز '+t.b+' ولم يصل إلى زميلتك إلا '+t.h+'… أحسنتِ!',tissue:'🧻 في المنديل: احتُجز '+t.b+'، ثم نرمي المنديل ونغسل اليدين.'}[way0];
+  document.getElementById('r0').textContent=msg;if(way0!=='open'){SFX.ok()}else SFX.no()}
+ requestAnimationFrame(draw0)}
+draw0();
+/* ---------- 1: غسل اليدين ---------- */
+const c1=document.getElementById('c1'),x1=c1.getContext('2d');let way1='water',G1=[],t1=0,rubbing=false,bub=[];selGroup('way1',w=>{way1=w;reset1()});
+function reset1(){G1=[];for(let i=0;i<60;i++){const a=R(0,6.28),r=Math.sqrt(Math.random());G1.push({x:450+Math.cos(a)*r*170,y:230+Math.sin(a)*r*120,on:1,res:Math.random()})}t1=0;bub=[];upd1()}
+function upd1(){const n=G1.filter(g=>g.on).length;document.getElementById('g1').textContent=n;document.getElementById('t1').textContent=Math.floor(t1/60)+' ث';
+ document.getElementById('s1').textContent=n<=4?'نظيفة ✔':(t1>0?'استمرّي…':'—')}
+const rub=document.getElementById('rub');['pointerdown'].forEach(e=>rub.addEventListener(e,()=>{rubbing=true;ac()}));['pointerup','pointerleave','pointercancel'].forEach(e=>rub.addEventListener(e,()=>{rubbing=false}));
+let soapDone=false;
+function draw1(){const x=x1;x.clearRect(0,0,900,420);x.fillStyle='#EAF6FB';x.fillRect(0,0,900,420);
+ // يد
+ x.fillStyle='#F7C9A9';x.strokeStyle='#D9A07E';x.lineWidth=4;x.beginPath();x.ellipse(450,240,190,130,0,0,7);x.fill();x.stroke();
+ [[300,120],[370,85],[450,75],[530,90],[640,170]].forEach(([fx,fy],i)=>{x.beginPath();x.ellipse(fx,fy,28,i==4?40:55,i==4?.9:0,0,7);x.fill();x.stroke()});
+ if(rubbing){t1++;if(t1%8===0)SFX.pop&&tone(600+Math.random()*300,.04,'sine',.05);
+  G1.forEach(g=>{if(!g.on)return;const p=way1==='soap'?0.012:0.004;const lim=way1==='soap'?1:0.45;if(g.res<lim&&Math.random()<p*3)g.on=0});
+  for(let i=0;i<(way1==='soap'?4:1);i++)bub.push({x:R(280,640),y:R(130,350),r:R(6,16),a:1})}
+ bub.forEach(b=>{b.y-=.4;b.a-=.008;x.fillStyle=way1==='soap'?`rgba(255,255,255,${b.a})`:`rgba(120,190,230,${b.a*.6})`;x.strokeStyle=`rgba(150,200,230,${b.a})`;x.lineWidth=1.5;x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill();x.stroke()});bub=bub.filter(b=>b.a>0);
+ G1.forEach(g=>{if(g.on)germ(x,g.x,g.y,7,'#8E44AD')});
+ x.font='bold 20px Almarai';x.fillStyle='#1E5F8C';x.textAlign='center';x.fillText(way1==='soap'?'🧼 ماء وصابون':'💧 ماء فقط',450,405);
+ if(rubbing||t1)upd1();
+ const n=G1.filter(g=>g.on).length;
+ if(way1==='water'&&t1>600&&rubbing&&!soapDone){soapDone=true;toast('💧 الماء وحده لم يُزِل كل الجراثيم… جرّبي الماء والصابون!',3200)}
+ if(way1==='soap'&&n<=4&&t1>0&&!x1._won){x1._won=true;SFX.win();confetti(120);say('يدان نظيفتان! 🧼✨')}
+ if(n>4)x1._won=false;
+ requestAnimationFrame(draw1)}
+reset1();draw1();
+/* ---------- 2: خلايا الدم البيضاء ---------- */
+const c2=document.getElementById('c2'),x2=c2.getContext('2d');let vac=0,W2=[],G2=[],kill=0,run2=false,ptr={x:450,y:250},tm2=0;selGroup('way2',w=>{vac=+w});
+c2.addEventListener('pointermove',e=>{const r=c2.getBoundingClientRect();ptr={x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*420/r.height}});
+c2.addEventListener('pointerdown',e=>{const r=c2.getBoundingClientRect();ptr={x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*420/r.height}});
+function start2(){ac();SFX.click();run2=true;kill=0;tm2=0;G2=[];W2=[{x:450,y:250,lead:1}];for(let i=0;i<(vac?3:0);i++)W2.push({x:R(200,700),y:R(150,350)});for(let i=0;i<6;i++)G2.push({x:R(40,120),y:R(110,170),vx:R(.5,1.5),vy:R(-.5,.8),age:0})}
+function draw2(){const x=x2;x.clearRect(0,0,900,420);
+ // دم
+ x.fillStyle='#FCE4E4';x.fillRect(0,0,900,420);x.fillStyle='#F6C6A8';x.fillRect(0,0,900,70);x.fillStyle='#E8A07C';x.font='bold 18px Almarai';x.textAlign='right';x.fillText('الجلد',880,42);
+ x.fillStyle='#FCE4E4';x.beginPath();x.moveTo(60,70);x.lineTo(90,0);x.lineTo(120,70);x.fill();x.fillStyle='#C62828';x.textAlign='left';x.fillText('جرح',130,40);
+ for(let i=0;i<14;i++){x.fillStyle='rgba(229,57,53,.35)';x.beginPath();x.ellipse((i*73+tm2*.6)%960-30,120+((i*97)%260),20,11,0,0,7);x.fill()}
+ if(run2){tm2++;
+  if(tm2%Math.max(60,150-tm2/20|0)===0)G2.push({x:R(70,110),y:80,vx:R(.3,1.5),vy:R(.4,1.2),age:0});
+  G2.forEach(g=>{g.x+=g.vx;g.y+=g.vy;g.age++;if(g.x<10||g.x>890)g.vx*=-1;if(g.y<75||g.y>410)g.vy*=-1;if(g.age>400&&Math.random()<.004&&G2.length<60){G2.push({x:g.x,y:g.y,vx:R(-1,1),vy:R(-1,1),age:0})}});
+  W2.forEach(w=>{let tx,ty;if(w.lead){tx=ptr.x;ty=ptr.y}else{const g=G2[0];if(g){let best=g,bd=1e9;G2.forEach(q=>{const d=(q.x-w.x)**2+(q.y-w.y)**2;if(d<bd){bd=d;best=q}});tx=best.x;ty=best.y}else{tx=w.x;ty=w.y}}
+   const dx=tx-w.x,dy=ty-w.y,d=Math.hypot(dx,dy)||1,sp=w.lead?5:2.2;w.x+=dx/d*Math.min(sp,d);w.y+=dy/d*Math.min(sp,d);
+   G2=G2.filter(g=>{if(Math.hypot(g.x-w.x,g.y-w.y)<34){kill++;SFX.pop();return false}return true})});
+  const n=G2.length;document.getElementById('k2').textContent=kill;document.getElementById('m2').textContent=n;
+  document.getElementById('h2').textContent=n>25?'😷 مرض!':(n>10?'⚠ انتبهي':'💪 بصحة');
+  if(n>=45){run2=false;SFX.no();say('تكاثرت الجراثيم! جرّبي مرة أخرى… أو بعد التطعيم 💉',4200)}
+  if(tm2>1500){run2=false;SFX.win();confetti(140);say('أحسنتِ! حميتِ الجسم من المرض 🛡',4200)}}
+ G2.forEach(g=>germ(x,g.x,g.y,9,'#7CB342'));
+ W2.forEach(w=>{const g=x.createRadialGradient(w.x-8,w.y-8,4,w.x,w.y,30);g.addColorStop(0,'#fff');g.addColorStop(1,'#D7E3F4');x.fillStyle=g;x.beginPath();for(let k=0;k<=20;k++){const a=k/20*6.283,r=26+Math.sin(a*5+tm2*.1)*3;x.lineTo(w.x+Math.cos(a)*r,w.y+Math.sin(a)*r)}x.fill();x.strokeStyle='#90A4C8';x.lineWidth=2;x.stroke();x.fillStyle='#9575CD';x.beginPath();x.arc(w.x+4,w.y+2,9,0,7);x.fill()});
+ if(!run2&&!tm2){x.fillStyle='#8E1B3E';x.font='bold 22px Almarai';x.textAlign='center';x.fillText('اضغطي «ابدئي» ثم حرّكي إصبعك لتقودي خلية الدم البيضاء ⚪',450,250)}
+ requestAnimationFrame(draw2)}
+draw2();
+</script>
+
+<script src="assets/stickers.js"></script>
+</body>
+</html>

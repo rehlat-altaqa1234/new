@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>الواقع المعزز – جيش المناعة 🛡</title>
+<link rel="stylesheet" href="assets/common.css">
+<link rel="stylesheet" href="assets/ar.css">
+<script src="assets/common.js"></script><script src="assets/live.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body data-winstart="1">
+<video id="cam" autoplay muted playsinline></video>
+<div id="nocam"><div>📷 اسمحي للمتصفح باستخدام الكاميرا ليظهر جيش المناعة على طاولتك!<br><button class="btn g" style="margin-top:8px" onclick="retryCam()">تفعيل الكاميرا</button></div></div>
+<canvas id="gl"></canvas>
+<div id="flash" class="flash"></div>
+<div class="arbar"><img src="assets/img/logo.webp" alt=""><b>الواقع المعزز 🛡 جيش المناعة<small>العلوم • رابع ابتدائي • المعلمة: د. أفنان الطلحي</small></b><a href="index.html">⌂</a></div>
+<div class="artabs" id="artabs"></div>
+<div class="chips" id="chips"></div>
+<div class="tools"><button onclick="zoomBy(1.15)">＋</button><button onclick="zoomBy(.87)">－</button><button onclick="toggleSpin()">⟳</button><button onclick="flipCam()">⇄</button><button onclick="snap()">📸</button></div>
+<div class="arcard" id="arcard"></div>
+<div class="splash" id="splash" onclick="this.style.opacity=0;setTimeout(()=>this.remove(),500);ac();SFX.win()"><div class="lv-head"><img src="assets/stk2/viruses.webp" alt=""><img src="assets/stk2/sneeze.webp" alt=""><img src="assets/stk2/shield2.webp" alt=""><img src="assets/stk2/ph_vaccine.webp" alt=""></div><h1>جيش المناعة على طاولتك</h1><p>وجّهي الكاميرا إلى المكتب…<br>اسحبي بإصبعك للتدوير، وقرّبي بإصبعين للتكبير 🤏</p><button class="btn g" style="margin-top:14px;font-size:18px">ابدئي الرحلة ▶</button></div>
+<script>window.AR_STK=[['viruses','shield2','mask','sanitizer'],['ph_wbc','shieldgirl','viruses','soaphands'],['ph_vaccine','shield2','novirus','house']];</script>
+<script type="module">
+import {THREE,root,setUpdater,label,glow} from './assets/arcore.js';
+import {arUI} from './assets/arui.js';
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5},o));
+function virus(c,r=.5){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.IcosahedronGeometry(r,2),M(c));g.add(b);
+ const sp=new THREE.CylinderGeometry(.03,.03,r*.5,6),tip=new THREE.SphereGeometry(r*.13,10,8);const pts=new THREE.IcosahedronGeometry(r,1).attributes.position;const seen={};
+ for(let i=0;i<pts.count;i++){const v=new THREE.Vector3().fromBufferAttribute(pts,i);const k=v.toArray().map(n=>n.toFixed(2)).join();if(seen[k])continue;seen[k]=1;const n=v.clone().normalize();
+  const s=new THREE.Mesh(sp,M(c));s.position.copy(n.clone().multiplyScalar(r*1.15));s.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),n);g.add(s);
+  const t=new THREE.Mesh(tip,M(0xffd54f));t.position.copy(n.clone().multiplyScalar(r*1.42));g.add(t)}return g}
+function wbc(){const geo=new THREE.SphereGeometry(1,48,32);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const v=new THREE.Vector3().fromBufferAttribute(p,i);const s=1+.08*Math.sin(v.x*9)*Math.sin(v.y*9)*Math.sin(v.z*9);v.multiplyScalar(s);p.setXYZ(i,v.x,v.y,v.z)}geo.computeVertexNormals();
+ const g=new THREE.Group();g.add(new THREE.Mesh(geo,M(0xf3f6ff,{roughness:.35,transparent:true,opacity:.92})));const nuc=new THREE.Mesh(new THREE.SphereGeometry(.45,24,16),M(0x9575cd));nuc.position.set(.2,.1,.3);g.add(nuc);return g}
+const INFO={'فيروس':'جسم دقيق غير حي يصيب المخلوقات الحية بالأمراض، ولا يُرى بالعين المجردة.','بكتيريا ضارّة':'مخلوقات حية دقيقة؛ بعضها نافع، وبعضها يسبّب الأمراض.','خلية دم بيضاء':'تهاجم مسببات الأمراض وتقضي عليها، وتحمي الجسم.'};
+const SCENES=[
+{tab:'① مسببات المرض',title:'🦠 مسببات الأمراض',text:'اختاري مسبّبًا لتتعرّفي عليه. هذه أشكال مكبّرة جدًّا؛ فهي لا تُرى بالعين المجردة!',
+ quiz:{q:'انتقال المرض من المصاب إلى السليم يُسمّى:',o:['العدوى','المناعة','التطعيم'],a:0,why:'ويحدث بصور مختلفة حسب نوع المسبّب.'},
+ build(api){const g=new THREE.Group();const v=virus(0x8e44ad,.9);v.position.x=-1.7;const b=new THREE.Mesh(new THREE.CapsuleGeometry(.45,1.4,8,16),M(0x7cb342));b.rotation.z=1.2;b.position.x=1.6;const w=wbc();w.scale.setScalar(.8);w.position.set(0,-1.9,0);g.add(v,b,w);root.add(g);
+  const P={'فيروس':v,'بكتيريا ضارّة':b,'خلية دم بيضاء':w};const names=Object.keys(P);let pick=names[0];
+  api.chipSet(names,i=>{pick=names[i];api.setText('<b>'+pick+'</b>: '+INFO[pick])},0);api.setText('<b>فيروس</b>: '+INFO['فيروس']);
+  setUpdater((dt,t)=>{for(const k in P){const o=P[k];const s=k===pick?1.15+.05*Math.sin(t*5):1;o.scale.setScalar(k==='خلية دم بيضاء'?.8*s:s);o.rotation.y+=dt*.6}g.rotation.y=Math.sin(t*.3)*.4})}},
+{tab:'② خلايا الدم البيضاء',title:'⚪ خلية الدم البيضاء تهاجم!',text:'اضغطي «🛡 هجوم» وشاهدي خلية الدم البيضاء تطارد الفيروسات وتقضي عليها.',
+ quiz:{q:'تتجوّل في الجسم بحثًا عن مسببات الأمراض لمحاربتها:',o:['خلايا الدم البيضاء','خلايا الدم الحمراء','الجلد'],a:0,why:'وهي الخلايا المسؤولة عن حماية الجسم.'},
+ build(api){const g=new THREE.Group();root.add(g);const w=wbc();g.add(w);const V=[];for(let i=0;i<7;i++){const v=virus(0x7cb342,.35);v.position.set(Math.cos(i)*3,Math.sin(i*1.7)*1.8,Math.sin(i)*1.5);g.add(v);V.push(v)}
+  let hunt=false;window._hunt=()=>{hunt=true;SFX.pop();api.setText('⚪ تهاجم خلايا الدم البيضاء المسببات وتقضي عليها… فيبقى الجسم سليمًا.')};api.chipSet([],()=>{});
+  setUpdater((dt,t)=>{w.rotation.y+=dt*.5;V.forEach(v=>{if(!v.visible)return;v.rotation.x+=dt;v.position.y+=Math.sin(t*2+v.id)*.004;
+   if(hunt){const d=v.position.clone().sub(w.position);if(d.length()<1.2){v.visible=false;SFX.coin()}else{const tgt=V.find(q=>q.visible);if(tgt===v)w.position.add(d.setLength(Math.min(d.length(),dt*1.8)))}}});
+   if(hunt&&V.every(v=>!v.visible)){hunt=false;confetti(80);api.setText('🏆 قُضي على الفيروسات كلها! خلايا الدم البيضاء تحمي أجسامنا.')}})},
+ actions:[{l:'🛡 هجوم',c:'g',f(){_hunt()}}]},
+{tab:'③ التطعيم',title:'💉 التطعيم درع واقٍ',text:'اضغطي «💉 تطعيم» لتتكوّن مناعة اصطناعية تحمي الخلية، ثم راقبي الفيروسات ترتد عنها.',
+ quiz:{q:'تتكوّن المناعة الاصطناعية عن طريق:',o:['التطعيم وأخذ اللقاحات','السهر','الطعام المكشوف'],a:0,why:'بأخذ جرعة من اللقاح بالحقن أو بالفم.'},
+ build(api){const g=new THREE.Group();root.add(g);const cell=new THREE.Mesh(new THREE.SphereGeometry(1.1,40,28),M(0xffcdd2));g.add(cell);
+  const sh=new THREE.Mesh(new THREE.SphereGeometry(1.9,40,28),new THREE.MeshPhysicalMaterial({color:0x4fc3f7,transparent:true,opacity:0,roughness:.1,transmission:.2}));g.add(sh);
+  const V=[];for(let i=0;i<8;i++){const v=virus(0x8e44ad,.3);const a=i/8*6.283;v.userData={a,r:4.2,dir:-1};g.add(v);V.push(v)}
+  let on=false;window._vac=()=>{on=true;SFX.win();api.setText('🛡 تكوّنت المناعة الاصطناعية بالتطعيم… لم تعد الفيروسات قادرة على إصابة الخلية!')};api.chipSet([],()=>{});
+  setUpdater((dt,t)=>{sh.material.opacity+=((on?.35:0)-sh.material.opacity)*.05;cell.material.color.set(on?0xc8e6c9:0xffcdd2);
+   V.forEach(v=>{const u=v.userData;u.r+=u.dir*dt*1.2;const lim=on?2.25:1.35;if(u.r<lim){u.dir=1;if(!on){cell.material.emissive=new THREE.Color(0x550000);setTimeout(()=>cell.material.emissive=new THREE.Color(0),200)}}if(u.r>4.5)u.dir=-1;u.a+=dt*.3;v.position.set(Math.cos(u.a)*u.r,Math.sin(u.a*1.3)*.8,Math.sin(u.a)*u.r);v.rotation.y+=dt})})},
+ actions:[{l:'💉 تطعيم',c:'g',f(){_vac()}}]}
+];
+arUI(SCENES);
+</script>
+<script src="assets/stickers.js"></script>
+</body>
+</html>
