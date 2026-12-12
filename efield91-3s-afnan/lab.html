@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مختبر المجال 🔬 توليد المجالات الكهربائية وقياسها</title>
+<link rel="stylesheet" href="assets/common.css">
+<script src="assets/common.js"></script><script src="assets/live.js"></script>
+<style>
+.cv{width:100%;border-radius:18px;border:3px solid #F2C3D0;background:#FFF7F9;display:block;touch-action:manipulation}
+.pane{display:none}.pane.on{display:block;animation:pop .4s}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.stats div{flex:1;min-width:110px;background:#fff;border:2px solid #F2C3D0;border-radius:14px;padding:8px;text-align:center;font-size:13px}
+.stats b{display:block;font-size:20px;color:var(--old)}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.sel button{border:2px solid #F2C3D0;background:#fff;border-radius:14px;padding:8px 12px;font-weight:800;font-size:14px;color:var(--old)}
+.sel button.on{background:var(--ol);color:#fff;border-color:var(--ol)}
+details{margin-top:6px}summary{cursor:pointer;color:#9C2C55;font-weight:800}
+.rec{background:#FFF6D9;border:2px dashed #D9708F;border-radius:14px;padding:8px;margin-top:8px;font-weight:800;text-align:center}
+.labstk{display:flex;justify-content:center;gap:14px;margin:-4px 0 6px}.labstk img{height:78px;filter:drop-shadow(0 5px 6px rgba(0,0,0,.25));animation:lvFloat 4s ease-in-out infinite}
+input[type=range]{width:100%;accent-color:#C2185B}
+label.rl{display:block;font-weight:800;color:var(--old);margin-top:6px}
+</style>
+</head>
+<body data-decor="e_bolt,e_f_out,e_formula,e_c_q,e_dipole,e_escope">
+<div class="bgimg" style="background-image:url(assets/img/map.webp)"></div>
+<script>header('مختبر المجال 🔬','نجرّب… نلاحظ… ونكتشف: توليد المجالات الكهربائية وقياسها')</script>
+<div class="wrap">
+<div class="tabs" id="tabs"><button class="on" data-p="0">🧲 شحنة الاختبار</button><button data-p="1">➰ خطوط المجال</button><button data-p="2">⚡ فان دي جراف</button></div>
+
+<div class="pane on" id="p0"><div class="card">
+<div class="labstk"><img src="assets/stk2/e_c_q.webp" alt=""><img src="assets/stk2/e_formula.webp" alt=""></div>
+<h2>🧲 نقيس المجال بشحنة الاختبار</h2>
+<p>اسحبي شحنة الاختبار q′ (البنفسجية) حول الشحنة q، وغيّري مقدار q′. راقبي القوة F وشدة المجال E = F/q′.</p>
+<label class="rl">الشحنة المولّدة q: <span id="ql">+4.0 µC</span></label><input type="range" id="qv" min="-8" max="8" step="1" value="4">
+<label class="rl">شحنة الاختبار q′: <span id="tl">+1.0 µC</span></label><input type="range" id="tv" min="1" max="5" step="1" value="1">
+<canvas class="cv" id="c0" width="900" height="420"></canvas>
+<div class="stats"><div>البُعد r<b id="r0">—</b></div><div>القوة F<b id="f0">—</b></div><div>شدة المجال E<b id="e0">—</b></div></div>
+<div class="note">💡 لاحظي: عند مضاعفة q′ تتضاعف القوة F، أما E فتبقى ثابتة؛ لأن المجال خاصية للموقع لا لشحنة الاختبار.</div>
+<details><summary>❓ لماذا يجب أن تكون شحنة الاختبار صغيرة جدًّا؟</summary><p>لأنها تؤثر بقوة في الشحنة q فتعيد توزيعها، فيتغيّر المجال المراد قياسه.</p></details>
+</div></div>
+
+<div class="pane" id="p1"><div class="card">
+<div class="labstk"><img src="assets/stk2/e_dipole.webp" alt=""><img src="assets/stk2/e_repel.webp" alt=""></div>
+<h2>➰ ارسمي خطوط المجال</h2>
+<p>اختاري ترتيب الشحنات، واسحبي الشحنات لتغيّري مواقعها، وراقبي كيف تتغيّر خطوط المجال.</p>
+<div class="sel" id="way1"><button class="on" data-w="p">➕ موجبة</button><button data-w="n">➖ سالبة</button><button data-w="pn">➕➖ مختلفتان</button><button data-w="pp">➕➕ متشابهتان</button></div>
+<canvas class="cv" id="c1" width="900" height="440" style="touch-action:none"></canvas>
+<div class="rec" id="r1"></div>
+<details><summary>❓ هل يمكن أن تتقاطع خطوط المجال؟</summary><p>لا يمكن أن تتقاطع مطلقًا، وتشير الخطوط المتقاربة إلى مجال أقوى.</p></details>
+</div></div>
+
+<div class="pane" id="p2"><div class="card">
+<div class="labstk"><img src="assets/stk2/e_eball.webp" alt=""><img src="assets/stk2/e_G_pos.webp" alt=""></div>
+<h2>⚡ مولّد فان دي جراف</h2>
+<p>اضغطي مطوّلًا على «شغّلي المحرك» لينقل الحزام الشحنات إلى القبة، وراقبي الشعر يتنافر في اتجاه خطوط المجال.</p>
+<canvas class="cv" id="c2" width="900" height="440"></canvas>
+<div class="row" style="justify-content:center;margin-top:8px"><button class="btn g" id="mot">⚙ اضغطي مطوّلًا: شغّلي المحرك</button><button class="btn w" onclick="Q2=0">↺ فرّغي الشحنة</button></div>
+<div class="stats"><div>شحنة القبة<b id="q2">0%</b></div></div>
+<div class="note">💡 ابتكر روبرت فان دي جراف المولّد في ثلاثينيات القرن العشرين؛ تنتقل الشحنات إلى الحزام عند القاعدة A، ثم من الحزام إلى القبة الفلزية عند B.</div>
+</div></div>
+</div>
+<script>girl();footer()</script>
+<script>
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));document.getElementById('p'+b.dataset.p).classList.add('on');SFX.click()});
+function selGroup(id,cb){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');SFX.click();cb(b.dataset.w)})}
+function pos(cv,e,W,H){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+function ball(x,X,Y,R,s){const g=x.createRadialGradient(X-R*.35,Y-R*.35,R*.1,X,Y,R);g.addColorStop(0,s>0?'#ff9a90':(s<0?'#90c2ff':'#e1bee7'));g.addColorStop(1,s>0?'#c62828':(s<0?'#1565c0':'#7b1fa2'));x.fillStyle=g;x.beginPath();x.arc(X,Y,R,0,7);x.fill();x.fillStyle='#fff';x.font=`900 ${R*1.1}px Almarai`;x.textAlign='center';x.textBaseline='middle';x.fillText(s>0?'+':(s<0?'−':'q′'),X,Y+1);x.textBaseline='alphabetic'}
+function arr(x,x1,y1,x2,y2,c,w=3){x.strokeStyle=c;x.fillStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();const a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-12*Math.cos(a-.4),y2-12*Math.sin(a-.4));x.lineTo(x2-12*Math.cos(a+.4),y2-12*Math.sin(a+.4));x.fill()}
+const K=9e9,SC=100; // 100 px = 1 m
+const fmt=v=>{if(!isFinite(v))return'—';const e=Math.floor(Math.log10(Math.abs(v)));const m=v/Math.pow(10,e);return m.toFixed(1)+'×10^'+e};
+/* ---------- 0 ---------- */
+const c0=document.getElementById('c0'),x0=c0.getContext('2d');let T={x:650,y:200},drag0=false;
+c0.addEventListener('pointerdown',e=>{const p=pos(c0,e,900,420);if(Math.hypot(p.x-T.x,p.y-T.y)<40){drag0=true;ac()}});
+c0.addEventListener('pointermove',e=>{if(drag0){T=pos(c0,e,900,420)}});['pointerup','pointerleave'].forEach(v=>c0.addEventListener(v,()=>drag0=false));
+['qv','tv'].forEach(id=>document.getElementById(id).oninput=()=>SFX.click());
+function draw0(){const x=x0;x.clearRect(0,0,900,420);x.fillStyle='#FFF7F9';x.fillRect(0,0,900,420);
+ const q=+qv.value*1e-6,t=+tv.value*1e-6;document.getElementById('ql').textContent=(q>0?'+':'')+(+qv.value).toFixed(1)+' µC';document.getElementById('tl').textContent='+'+(+tv.value).toFixed(1)+' µC';
+ const C={x:300,y:210};
+ for(let gx=40;gx<900;gx+=70)for(let gy=35;gy<420;gy+=70){const dx=(gx-C.x)/SC,dy=(gy-C.y)/SC,r=Math.hypot(dx,dy);if(r<.45)continue;const E=K*q/(r*r);const L=Math.min(28,Math.abs(E)/4e4*10+6);const s=Math.sign(E)||1;arr(x,gx,gy,gx+dx/r*L*s,gy+dy/r*L*s,'rgba(92,107,192,.45)',2)}
+ if(q!==0)ball(x,C.x,C.y,26,Math.sign(q));else{x.fillStyle='#bbb';x.beginPath();x.arc(C.x,C.y,26,0,7);x.fill()}
+ const dx=(T.x-C.x)/SC,dy=(T.y-C.y)/SC,r=Math.max(.3,Math.hypot(dx,dy));const F=K*q*t/(r*r),E=F/t;
+ const L=Math.max(-150,Math.min(150,F*600));arr(x,T.x,T.y,T.x+dx/r*L,T.y+dy/r*L,'#E53935',4);ball(x,T.x,T.y,16,0);
+ x.fillStyle='#8E1B3E';x.font='bold 18px Almarai';x.textAlign='right';x.fillText('سهم أحمر: القوة F على شحنة الاختبار • اسحبي q′',880,405);
+ document.getElementById('r0').textContent=r.toFixed(2)+' m';document.getElementById('f0').textContent=fmt(Math.abs(F))+' N';document.getElementById('e0').textContent=fmt(Math.abs(E))+' N/C';
+ requestAnimationFrame(draw0)}
+draw0();
+/* ---------- 1 ---------- */
+const c1=document.getElementById('c1'),x1=c1.getContext('2d');let Q1=[],drag1=null;
+const MSG={p:'➕ شحنة موجبة: الخطوط شعاعية تخرج منها إلى الخارج.',n:'➖ شحنة سالبة: الخطوط شعاعية تدخل إليها.',pn:'➕➖ مختلفتان: الخطوط تخرج من الموجبة وتدخل في السالبة.',pp:'➕➕ متشابهتان: الخطوط تتنافر ولا تلتقي بين الشحنتين.'};
+function set1(w){Q1={p:[{x:450,y:220,s:1}],n:[{x:450,y:220,s:-1}],pn:[{x:300,y:220,s:1},{x:600,y:220,s:-1}],pp:[{x:300,y:220,s:1},{x:600,y:220,s:1}]}[w];document.getElementById('r1').textContent=MSG[w]}
+selGroup('way1',set1);set1('p');
+c1.addEventListener('pointerdown',e=>{const p=pos(c1,e,900,440);drag1=Q1.find(q=>Math.hypot(q.x-p.x,q.y-p.y)<30)||null;ac()});
+c1.addEventListener('pointermove',e=>{if(drag1){const p=pos(c1,e,900,440);drag1.x=Math.max(30,Math.min(870,p.x));drag1.y=Math.max(30,Math.min(410,p.y))}});['pointerup','pointerleave'].forEach(v=>c1.addEventListener(v,()=>drag1=null));
+function E1(px,py){let ex=0,ey=0;Q1.forEach(q=>{const dx=px-q.x,dy=py-q.y,r2=Math.max(100,dx*dx+dy*dy),r=Math.sqrt(r2);ex+=q.s*dx/(r2*r);ey+=q.s*dy/(r2*r)});return[ex,ey]}
+function draw1(){const x=x1;x.clearRect(0,0,900,440);x.fillStyle='#F5F7FF';x.fillRect(0,0,900,440);
+ const src=Q1.some(q=>q.s>0)?Q1.filter(q=>q.s>0):Q1;
+ src.forEach(q=>{const sg=q.s>0?1:-1;const n=16;for(let i=0;i<n;i++){const a=i/n*6.283+.1;let px=q.x+Math.cos(a)*22,py=q.y+Math.sin(a)*22;x.strokeStyle='#5C6BC0';x.lineWidth=2;x.beginPath();x.moveTo(px,py);let mid=null;
+  for(let k=0;k<700;k++){const [ex,ey]=E1(px,py);const m=Math.hypot(ex,ey);if(m<1e-12)break;px+=ex/m*3*sg;py+=ey/m*3*sg;x.lineTo(px,py);if(k===40)mid=[px,py,ex/m*sg,ey/m*sg];if(px<0||px>900||py<0||py>440)break;if(Q1.some(z=>z!==q&&Math.hypot(z.x-px,z.y-py)<18))break}
+  x.stroke();if(mid){const s=q.s>0?1:-1;arr(x,mid[0],mid[1],mid[0]+mid[2]*12*s,mid[1]+mid[3]*12*s,'#283593',2)}}});
+ Q1.forEach(q=>ball(x,q.x,q.y,22,q.s));
+ x.fillStyle='#8E1B3E';x.font='bold 16px Almarai';x.textAlign='right';x.fillText('اسحبي الشحنات لتغيير مواقعها',885,428);
+ requestAnimationFrame(draw1)}
+draw1();
+/* ---------- 2 ---------- */
+const c2=document.getElementById('c2'),x2=c2.getContext('2d');let Q2=0,run=false,ph=0;const mot=document.getElementById('mot');
+mot.addEventListener('pointerdown',()=>{run=true;ac()});['pointerup','pointerleave','pointercancel'].forEach(v=>mot.addEventListener(v,()=>run=false));
+let won2=false;
+function draw2(){const x=x2;x.clearRect(0,0,900,440);x.fillStyle='#FFF7F9';x.fillRect(0,0,900,440);
+ if(run){Q2=Math.min(1,Q2+.004);ph+=.1;if(Math.random()<.2)tone(120,.05,'sawtooth',.03)}
+ const cx=330,cy=140;
+ // base, column, belt
+ x.fillStyle='#455A64';x.fillRect(cx-110,380,220,40);x.fillStyle='rgba(200,220,240,.6)';x.fillRect(cx-28,200,56,180);x.strokeStyle='#90A4AE';x.strokeRect(cx-28,200,56,180);
+ x.strokeStyle='#6D4C41';x.lineWidth=6;x.beginPath();x.moveTo(cx-12,370);x.lineTo(cx-12,170);x.moveTo(cx+12,370);x.lineTo(cx+12,170);x.stroke();
+ for(let i=0;i<8;i++){const y=370-((i*25+ph*10)%200);x.fillStyle='#E53935';x.font='bold 16px Almarai';x.textAlign='center';x.fillText('+',cx-12,y)}
+ const g=x.createRadialGradient(cx-30,cy-30,10,cx,cy,95);g.addColorStop(0,'#fff');g.addColorStop(1,'#90A4AE');x.fillStyle=g;x.beginPath();x.arc(cx,cy,95,0,7);x.fill();
+ const n=Math.round(Q2*24);for(let i=0;i<n;i++){const a=i/24*6.283;x.fillStyle='#E53935';x.font='bold 18px Almarai';x.fillText('+',cx+Math.cos(a)*80,cy+Math.sin(a)*80+6)}
+ x.fillStyle='#37474F';x.font='bold 15px Almarai';x.fillText('B',cx+40,cy+110);x.fillText('A',cx+40,372);
+ // field lines from dome
+ if(Q2>.05){x.strokeStyle=`rgba(92,107,192,${Q2*.6})`;x.lineWidth=2;for(let i=0;i<12;i++){const a=i/12*6.283;x.beginPath();x.moveTo(cx+Math.cos(a)*98,cy+Math.sin(a)*98);x.lineTo(cx+Math.cos(a)*(98+90*Q2),cy+Math.sin(a)*(98+90*Q2));x.stroke()}}
+ // girl head with hair
+ const hx=680,hy=230;x.fillStyle='#FFE0CC';x.beginPath();x.arc(hx,hy,48,0,7);x.fill();
+ x.strokeStyle='#6D4C41';x.lineWidth=4;for(let i=0;i<22;i++){const a=Math.PI*(1.05+i/21*.9);const up=Q2;const ang=a*(1-up)+(a-0)*up;const len=60+30*up;
+  const sx=hx+Math.cos(a)*44,sy=hy+Math.sin(a)*44;const dx=Math.cos(a)*(up)+(Math.cos(a)>0?.3:-.3)*(1-up)*0,dy=Math.sin(a)*up+(1-up)*1;const m=Math.hypot(dx,dy);x.beginPath();x.moveTo(sx,sy);x.quadraticCurveTo(sx+dx/m*len*.5,sy+dy/m*len*.5,sx+dx/m*len,sy+dy/m*len);x.stroke()}
+ x.strokeStyle='#FFE0CC';x.lineWidth=14;x.beginPath();x.moveTo(hx-40,hy+40);x.lineTo(cx+90,cy+40);x.stroke();
+ document.getElementById('q2').textContent=Math.round(Q2*100)+'%';
+ if(Q2>=1&&!won2){won2=true;SFX.win();confetti(120);say('شُحنت القبة! يتّجه الشعر في اتجاه خطوط المجال ⚡')}if(Q2<1)won2=false;
+ requestAnimationFrame(draw2)}
+draw2();
+</script>
+
+<script src="assets/stickers.js"></script>
+</body>
+</html>

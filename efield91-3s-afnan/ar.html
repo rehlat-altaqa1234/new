@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>الواقع المعزز – المجال الكهربائي ⚡</title>
+<link rel="stylesheet" href="assets/common.css">
+<link rel="stylesheet" href="assets/ar.css">
+<script src="assets/common.js"></script><script src="assets/live.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body data-winstart="1">
+<video id="cam" autoplay muted playsinline></video>
+<div id="nocam"><div>📷 اسمحي للمتصفح باستخدام الكاميرا ليظهر المجال الكهربائي على طاولتك!<br><button class="btn g" style="margin-top:8px" onclick="retryCam()">تفعيل الكاميرا</button></div></div>
+<canvas id="gl"></canvas>
+<div id="flash" class="flash"></div>
+<div class="arbar"><img src="assets/img/logo.webp" alt=""><b>الواقع المعزز ⚡ المجال الكهربائي<small>فيزياء 3 • ثالث ثانوي • المعلمة: د. أفنان الطلحي</small></b><a href="index.html">⌂</a></div>
+<div class="artabs" id="artabs"></div>
+<div class="chips" id="chips"></div>
+<div class="tools"><button onclick="zoomBy(1.15)">＋</button><button onclick="zoomBy(.87)">－</button><button onclick="toggleSpin()">⟳</button><button onclick="flipCam()">⇄</button><button onclick="snap()">📸</button></div>
+<div class="arcard" id="arcard"></div>
+<div class="splash" id="splash" onclick="this.style.opacity=0;setTimeout(()=>this.remove(),500);ac();SFX.win()"><div class="lv-head"><img src="assets/stk2/e_f_out.webp" alt=""><img src="assets/stk2/e_formula.webp" alt=""><img src="assets/stk2/e_dipole.webp" alt=""><img src="assets/stk2/e_c_q.webp" alt=""></div><h1>المجال الكهربائي على طاولتك</h1><p>وجّهي الكاميرا إلى المكتب…<br>اسحبي بإصبعك للتدوير، وقرّبي بإصبعين للتكبير 🤏</p><button class="btn g" style="margin-top:14px;font-size:18px">ابدئي الرحلة ▶</button></div>
+<script>window.AR_STK=[['e_f_out','e_c_q','e_bolt','e_formula'],['e_dipole','e_repel','e_attract','e_cp2'],['e_eball','e_G_pos','e_bolt','e_escope']];</script>
+<script type="module">
+import {THREE,root,setUpdater,label,glow} from './assets/arcore.js';
+import {arUI} from './assets/arui.js';
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.35},o));
+function charge(s){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(.45,32,24),M(s>0?0xe53935:0x1e88e5,{emissive:s>0?0x550000:0x001a55,emissiveIntensity:.5}));g.add(b);
+ const bar=new THREE.Mesh(new THREE.BoxGeometry(.5,.1,.08),M(0xffffff));bar.position.z=.44;g.add(bar);if(s>0){const v=bar.clone();v.rotation.z=Math.PI/2;g.add(v)}return g}
+function arrow(from,dir,len,color){const a=new THREE.ArrowHelper(dir.clone().normalize(),from,len,color,.22,.14);return a}
+function fieldAt(p,Q){const E=new THREE.Vector3();Q.forEach(q=>{const r=p.clone().sub(q.p);const d=Math.max(.3,r.length());E.add(r.multiplyScalar(q.s/(d*d*d)))});return E}
+function lines(Q,grp){while(grp.children.length)grp.remove(grp.children[0]);
+ Q.filter(q=>q.s>0||Q.every(z=>z.s<0)).forEach(q=>{const n=18;for(let i=0;i<n;i++){const th=Math.acos(1-2*(i+.5)/n),ph=i*2.399;const dir=new THREE.Vector3(Math.sin(th)*Math.cos(ph),Math.cos(th),Math.sin(th)*Math.sin(ph));
+  const pts=[];let p=q.p.clone().add(dir.multiplyScalar(.5));const sg=q.s>0?1:-1;
+  for(let k=0;k<160;k++){pts.push(p.clone());const E=fieldAt(p,Q);if(E.length()<1e-4)break;p.add(E.normalize().multiplyScalar(.06*sg));if(p.length()>4.5)break;if(Q.some(z=>z!==q&&z.p.distanceTo(p)<.45))break}
+  const geo=new THREE.BufferGeometry().setFromPoints(pts);grp.add(new THREE.Line(geo,new THREE.LineBasicMaterial({color:0x5c6bc0})));
+  if(pts.length>20){const m=pts[Math.floor(pts.length/2)],m2=pts[Math.floor(pts.length/2)+1];grp.add(arrow(m,m2.clone().sub(m).multiplyScalar(sg),.3,0x283593))}}})}
+const SCENES=[
+{tab:'① شحنة مفردة',title:'⚡ خطوط مجال شحنة مفردة',text:'اختاري نوع الشحنة، وراقبي خطوط المجال في ثلاثة أبعاد.',
+ quiz:{q:'خطوط المجال حول شحنة موجبة:',o:['تخرج منها إلى الخارج','تدخل إليها','دائرية حولها'],a:0,why:'وتدخل في الشحنة السالبة.'},
+ build(api){const g=new THREE.Group();root.add(g);const L=new THREE.Group();g.add(L);let c=charge(1);g.add(c);
+  function set(s){g.remove(c);c=charge(s);g.add(c);lines([{p:new THREE.Vector3(),s}],L)}
+  set(1);api.chipSet(['➕ موجبة','➖ سالبة'],i=>{set(i?-1:1);api.setText(i?'شحنة سالبة: الخطوط تدخل إليها.':'شحنة موجبة: الخطوط تخرج منها إلى الخارج.')},0);api.setText('شحنة موجبة: الخطوط تخرج منها إلى الخارج.');
+  setUpdater((dt)=>{g.rotation.y+=dt*.25})}},
+{tab:'② شحنتان',title:'➰ خطوط المجال بين شحنتين',text:'بدّلي بين شحنتين مختلفتين ومتشابهتين، وتتبّعي الخطوط.',
+ quiz:{q:'بين شحنتين متشابهتين تكون خطوط المجال:',o:['متنافرة لا تلتقي','متصلة بين الشحنتين','متقاطعة'],a:0,why:'وخطوط المجال لا تتقاطع مطلقًا.'},
+ build(api){const g=new THREE.Group();root.add(g);const L=new THREE.Group();g.add(L);let cs=[];
+  function set(like){cs.forEach(c=>g.remove(c));const Q=[{p:new THREE.Vector3(-1.4,0,0),s:1},{p:new THREE.Vector3(1.4,0,0),s:like?1:-1}];cs=Q.map(q=>{const c=charge(q.s);c.position.copy(q.p);g.add(c);return c});lines(Q,L)}
+  set(false);api.chipSet(['➕➖ مختلفتان','➕➕ متشابهتان'],i=>{set(i===1);api.setText(i?'متشابهتان: تتنافر الخطوط ولا تلتقي بين الشحنتين.':'مختلفتان: تخرج الخطوط من الموجبة وتدخل في السالبة.')},0);api.setText('مختلفتان: تخرج الخطوط من الموجبة وتدخل في السالبة.');
+  setUpdater((dt)=>{g.rotation.y+=dt*.2})}},
+{tab:'③ فان دي جراف',title:'🌀 مولّد فان دي جراف',text:'اضغطي «⚡ اشحني القبة» وراقبي الشحنات تصعد بالحزام والشعر يرتفع في اتجاه خطوط المجال.',
+ quiz:{q:'ينقل الشحنات من القاعدة إلى القبة الفلزية:',o:['الحزام المتحرك','العازل','الكشاف'],a:0,why:'ويبذل المحرك الكهربائي الشغل اللازم.'},
+ build(api){const g=new THREE.Group();root.add(g);const dome=new THREE.Mesh(new THREE.SphereGeometry(1.3,40,28),M(0xcfd8dc,{metalness:.9,roughness:.15}));dome.position.y=1.6;g.add(dome);
+  const col=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,2.4,24),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.35}));col.position.y=-.4;g.add(col);
+  const base=new THREE.Mesh(new THREE.BoxGeometry(2.2,.4,1.4),M(0x37474f));base.position.y=-1.8;g.add(base);
+  const P=[];for(let i=0;i<14;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),M(0xe53935,{emissive:0x880000}));s.userData.t=-i*.15;s.visible=false;g.add(s);P.push(s)}
+  const H=[];for(let i=0;i<26;i++){const th=Math.random()*6.28,ph=Math.random()*1.2;const dir=new THREE.Vector3(Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th));
+   const h=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.8,4),M(0x6d4c41));h.userData.dir=dir;g.add(h);H.push(h)}
+  let q=0,on=false;window._vdg=()=>{on=true;SFX.zap();api.setText('⚡ ينقل الحزام الشحنات إلى القبة… فتتنافر الشحنات المتشابهة في الشعر.')};api.chipSet([],()=>{});
+  setUpdater((dt,t)=>{g.rotation.y+=dt*.2;if(on)q=Math.min(1,q+dt*.25);
+   P.forEach(p=>{if(!on)return;p.userData.t+=dt*.8;const u=p.userData.t%2.4;p.visible=p.userData.t>0;p.position.set(.36,-1.6+u,0)});
+   H.forEach(h=>{const d=h.userData.dir;const lift=q;const v=new THREE.Vector3(d.x,d.y*lift-(1-lift)*1.0,d.z).normalize();h.position.copy(new THREE.Vector3(0,1.6,0).add(d.clone().multiplyScalar(1.3)).add(v.clone().multiplyScalar(.4)));h.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v)});
+   if(q>=1&&on){on=false;confetti(70);api.setText('🏆 شُحنت القبة! يتّجه الشعر في اتجاه خطوط المجال الكهربائي.')}})},
+ actions:[{l:'⚡ اشحني القبة',c:'g',f(){_vdg()}}]}
+];
+arUI(SCENES);
+</script>
+<script src="assets/stickers.js"></script>
+</body>
+</html>
