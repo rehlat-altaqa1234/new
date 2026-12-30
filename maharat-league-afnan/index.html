@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مختبر دوري مهارات العلوم</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap">
+<style>
+html,body{margin:0}
+
+/* Layout: arcade lab — a HUD bar on top, one big stage card, bold 3D buttons; mascots live on a dark spotlight stage */
+@font-face{font-family:"AlmaraiL";src:url(almarai-bold.ttf);font-weight:700 800}
+:root{
+  --night:#0d1b3d; --deep:#14306b; --teal:#14a38b; --teal-d:#0c7a67; --violet:#7b4fd6; --violet-d:#5a33ad;
+  --gold:#f4b42a; --gold-d:#c48410; --coral:#ef5b5b; --coral-d:#bf3a3a; --sky:#2f8fe0; --sky-d:#1c6bb0;
+  --paper:#ffffff; --ink:#15233f; --muted:#5f6f8a; --line:#e2e8f3; --soft:#f3f6fc;
+  --f:"Almarai","AlmaraiL",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{direction:rtl;margin:0;font-family:var(--f);color:var(--ink);font-size:16px;line-height:1.65;
+  background:linear-gradient(rgba(4,12,32,.62),rgba(4,12,32,.78)),url(stadium.jpg) center top/cover fixed #0c2a4a;
+  padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));padding-block:14px}
+
+.wrap{max-width:1120px;margin:0 auto;display:grid;gap:14px}
+button{font-family:inherit;cursor:pointer;color:inherit;border:0;background:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.ico{width:1.1em;height:1.1em;vertical-align:-.17em;flex:none}
+
+/* HUD */
+.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#fff}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px}
+.brand .logo{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:28px;box-shadow:0 0 0 4px var(--gold)}
+.brand small{display:block;font-size:12px;font-weight:700;color:#bfe9ff}
+.hudr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#06140c;border:2px solid #39d36f;border-radius:10px;font-variant-numeric:tabular-nums;color:#b9ffcf!important;padding:6px 14px;font-weight:800;color:#fff;font-size:14px;backdrop-filter:blur(6px)}
+.pill.gold{background:var(--gold);color:#3b2000!important;border-color:#fff}
+button.pill:hover{background:rgba(255,255,255,.24)}
+
+/* 3D buttons */
+.b3{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;padding:12px 22px;font-weight:800;font-size:17px;color:#fff;background:var(--teal);box-shadow:0 6px 0 var(--teal-d);transition:transform .08s,box-shadow .08s}
+.b3:active{transform:translateY(4px);box-shadow:0 2px 0 var(--teal-d)}
+.b3.v{background:var(--violet);box-shadow:0 6px 0 var(--violet-d)} .b3.v:active{box-shadow:0 2px 0 var(--violet-d)}
+.b3.g{background:var(--gold);color:#3b2000;box-shadow:0 6px 0 var(--gold-d)} .b3.g:active{box-shadow:0 2px 0 var(--gold-d)}
+.b3.w{background:#fff;color:var(--ink);box-shadow:0 6px 0 #c9d3e6} .b3.w:active{box-shadow:0 2px 0 #c9d3e6}
+
+.card{background:var(--paper);border-radius:24px;padding:22px;box-shadow:0 18px 50px rgba(5,15,40,.35);min-width:0}
+h2{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(22px,3vw,28px);margin:0 0 14px;color:var(--deep)}
+.hint{font-size:13px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+
+/* Splash */
+.splash{position:relative;border-radius:28px;overflow:hidden;display:grid;grid-template-columns:1.1fr 1fr;min-height:320px;box-shadow:0 18px 50px rgba(5,15,40,.4)}
+.splash .txt{background:linear-gradient(160deg,#ffffff,#eafbef);padding:30px 32px;display:grid;align-content:center;gap:10px}
+.splash .eyebrow{display:inline-flex;width:max-content;max-width:100%;background:#dff7e7;color:#0f7a3a;font-weight:800;font-size:13px;border-radius:999px;padding:4px 12px}
+.splash h1{margin:0;font-size:clamp(34px,5.6vw,60px);line-height:1.05;font-weight:800;background:linear-gradient(90deg,#0f7a3a,#14306b);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}
+.splash p{margin:0;color:var(--muted);font-size:16px;max-width:46ch}
+.splash .by{color:var(--gold-d);font-weight:800;font-size:14px}
+.stage3{position:relative;background:#000;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.stage3::before{content:"";position:absolute;inset:0;background:radial-gradient(40% 50% at 15% 0%,rgba(255,255,255,.35),transparent 70%),radial-gradient(40% 50% at 85% 0%,rgba(255,255,255,.35),transparent 70%),linear-gradient(180deg,transparent 70%,#178a40 70%)}
+.stage3 img{position:relative;height:300px;width:auto;margin-inline:-28px;filter:drop-shadow(0 10px 20px rgba(0,0,0,.6))}
+.stage3 img:nth-child(2){height:330px;z-index:2}
+@media (max-width:820px){.splash{grid-template-columns:1fr}.stage3{min-height:220px}.stage3 img{height:210px}.stage3 img:nth-child(2){height:230px}}
+
+/* Worlds */
+.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.world{position:relative;overflow:hidden;border-radius:22px;padding:20px;text-align:right;color:#fff;display:grid;gap:8px;min-height:190px;box-shadow:0 8px 0 rgba(0,0,0,.25);transition:transform .15s}
+.world:hover{transform:translateY(-4px)}
+.world .num{position:absolute;left:12px;bottom:-26px;font-size:150px;font-weight:800;opacity:.18;line-height:1}
+.world b{font-size:26px;font-weight:800}
+.world .tp{font-size:14px;opacity:.92;max-width:30ch}
+.world .crest{width:58px;height:66px;display:grid;place-items:center;background:#fff;color:var(--ink);clip-path:polygon(50% 0,100% 14%,100% 60%,50% 100%,0 60%,0 14%);font-weight:800;font-size:26px}
+.world .go{justify-self:start;margin-top:auto;background:rgba(255,255,255,.95);color:var(--ink);border-radius:12px;padding:6px 14px;font-weight:800;font-size:14px}
+.w1{background:linear-gradient(140deg,#17b897,#0b7f6b)} .w2{background:linear-gradient(140deg,#8a5cf0,#5a33ad)} .w3{background:linear-gradient(140deg,#ff9f43,#e0582e)}
+
+/* League */
+.lgcard{background:linear-gradient(180deg,#0a2a17,#06180d);color:#fff;border:3px solid #39d36f}
+.lgcard h2{color:#fff}
+.lg-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.lg-head svg{width:52px;height:52px;color:var(--gold);filter:drop-shadow(0 4px 10px rgba(244,180,42,.5))}
+.lg-head b{font-size:clamp(26px,4.5vw,38px);font-weight:800;background:linear-gradient(90deg,#ffe08a,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:10px;margin:14px 0 10px}
+.pd{display:grid;justify-items:center;gap:6px;text-align:center}
+.pd .bx{width:100%;border-radius:14px 14px 6px 6px;display:grid;place-items:center;font-weight:800;font-size:28px;color:#3b2000}
+.pd .nm{font-weight:800;font-size:18px}
+.pd .sc{font-size:13px;color:#c7d5f5}
+.p1 .bx{height:120px;background:linear-gradient(180deg,#ffe08a,#f4b42a)} .p2 .bx{height:90px;background:linear-gradient(180deg,#eef2f7,#aab6c4)} .p3 .bx{height:70px;background:linear-gradient(180deg,#f5c79a,#c98244)}
+.standings{width:100%;border-collapse:separate;border-spacing:0 6px;font-variant-numeric:tabular-nums}
+.standings th{color:#9fe8b8;font-size:13px;text-align:center;border:0;padding:4px 6px}
+.standings td{background:rgba(255,255,255,.07);border:0;text-align:center;padding:10px 6px;font-weight:700;color:#fff}
+.standings td:first-child{border-radius:0 12px 12px 0}.standings td:last-child{border-radius:12px 0 0 12px;font-weight:800;color:var(--gold);font-size:18px}
+.standings td.tm{text-align:right;font-weight:800}
+.standings tr.t1 td{background:rgba(244,180,42,.22)}.standings tr.t2 td{background:rgba(200,210,225,.18)}.standings tr.t3 td{background:rgba(201,130,68,.22)}
+.lglist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lglist li{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.07);border-radius:12px;padding:8px 12px;font-variant-numeric:tabular-nums}
+.lglist .r{font-weight:800;color:var(--gold);margin-inline-end:8px}
+
+/* Class picker */
+.jerseys{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
+.jersey{border-radius:22px;padding:22px 10px;display:grid;justify-items:center;gap:6px;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.22);transition:transform .15s}
+.jersey:hover{transform:translateY(-4px) rotate(-1deg)}
+.jersey svg{width:70px;height:70px}
+.jersey .n{font-size:40px;font-weight:800;line-height:1}
+.jersey small{font-weight:700;opacity:.9}
+
+/* Map */
+.map{position:relative;width:100%;aspect-ratio:736/552;max-width:1100px;margin:0 auto;background:url(stadium-iso.png) center/100% 100% no-repeat}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:3px;width:clamp(80px,13%,150px)}
+.node .dot{width:clamp(36px,5.5vw,58px);height:clamp(36px,5.5vw,58px);border-radius:50%;display:grid;place-items:center;background:var(--violet);color:#fff;font-weight:800;font-size:clamp(16px,2.2vw,24px);box-shadow:0 6px 0 var(--violet-d),0 10px 18px rgba(0,0,0,.25);border:4px solid #fff;transition:transform .15s}
+.node:hover .dot{transform:scale(1.08)}
+.node.ok .dot{background:var(--teal);box-shadow:0 6px 0 var(--teal-d),0 10px 18px rgba(0,0,0,.25)}
+.node.next .dot{background:var(--gold);color:#3b2000;box-shadow:0 6px 0 var(--gold-d);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{outline:0 solid rgba(244,180,42,.6)}100%{outline:18px solid rgba(244,180,42,0)}}
+.node .lbl{background:#fff;border-radius:10px;padding:3px 7px;font-size:clamp(9px,1.2vw,12px);font-weight:800;line-height:1.35;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.node .st{color:var(--gold-d);font-size:clamp(12px,1.6vw,16px);letter-spacing:1px;min-height:1em;font-weight:800}
+.avatar{position:absolute;transform:translate(-50%,-178%);width:clamp(42px,6vw,60px);height:clamp(42px,6vw,60px);border-radius:50%;overflow:hidden;border:3px solid var(--gold);background:#000;box-shadow:0 4px 10px rgba(0,0,0,.35);pointer-events:none;z-index:3}
+.avatar img{width:100%;height:170%;object-fit:cover;object-position:center top}
+.flag span{background:#fff;border-radius:8px;padding:1px 6px}
+.flag{position:absolute;left:13%;top:20%;transform:translate(-50%,-50%);display:grid;justify-items:center;font-weight:800;color:#7a4c00;font-size:clamp(10px,1.4vw,13px)}
+.flag svg{position:static;width:clamp(40px,6vw,62px);height:clamp(40px,6vw,62px);color:var(--gold-d)}
+
+/* Question */
+.qhud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 14px;font-size:14px;font-weight:800}
+.lv-k{background:#dcf5ee;color:#0c7a67} .lv-t{background:#dcebfb;color:#1c6bb0} .lv-s{background:#ece3ff;color:#5a33ad} .evtag{background:#fff1cf;color:#8a5a00}
+.dots{display:flex;gap:6px}.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--violet)}.dots i.ok{background:var(--teal)}.dots i.no{background:var(--coral)}
+.ring{--p:100;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--line) 0);font-weight:800;font-variant-numeric:tabular-nums}
+.ring span{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:16px}
+.pitch{position:relative;height:clamp(150px,24vw,240px);border-radius:16px;overflow:hidden;background:url(field.jpg) center 55%/100% auto no-repeat #8cc63f;box-shadow:0 0 0 3px #fff,0 8px 20px rgba(0,0,0,.25)}
+.goal{display:none}
+.keeper{position:absolute;left:9%;top:48%;font-size:clamp(26px,3.5vw,38px);z-index:2;transition:top .35s}
+.ball{position:absolute;right:12%;top:62%;font-size:clamp(28px,3.8vw,42px);z-index:3;transition:right 1s cubic-bezier(.25,.8,.35,1),transform 1s,top 1s}
+.ball.shot{right:86%;top:50%;transform:rotate(-720deg)}
+.ball.saved{right:74%;top:60%;transform:rotate(-540deg)}
+.pmsg{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:clamp(30px,5vw,48px);color:#fff;-webkit-text-stroke:2px #0f5a2e;text-shadow:0 4px 12px rgba(0,0,0,.5);opacity:0;transition:opacity .3s .7s;z-index:4}
+.pmsg.on{opacity:1}
+.qcard{margin:14px 0;background:var(--soft);border-radius:18px;padding:18px 20px}
+.q{font-size:clamp(20px,2.8vw,27px);font-weight:800;line-height:1.55;margin:0;text-wrap:pretty;color:var(--deep)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.opts{grid-template-columns:1fr}}
+.opt{border-radius:18px;padding:16px 18px;text-align:right;font-size:18px;font-weight:800;display:flex;gap:12px;align-items:center;color:#fff;min-height:76px;transition:transform .08s,box-shadow .08s,opacity .2s}
+.opt:active:not(:disabled){transform:translateY(4px)}
+.opt .k{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.25);font-size:18px}
+.o0{background:var(--violet);box-shadow:0 6px 0 var(--violet-d)} .o1{background:var(--teal);box-shadow:0 6px 0 var(--teal-d)} .o2{background:var(--sky);box-shadow:0 6px 0 var(--sky-d)} .o3{background:var(--coral);box-shadow:0 6px 0 var(--coral-d)}
+.opt:disabled{cursor:default;opacity:.35}
+.opt.ok{opacity:1;outline:5px solid #22c55e;outline-offset:2px}
+.opt.no{opacity:1;filter:grayscale(.5)}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(8,16,40,.6);display:grid;place-items:center;z-index:20;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.mbox{background:#fff;border-radius:26px;max-width:640px;width:100%;display:grid;grid-template-columns:170px 1fr;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:pop .35s ease-out}
+.mbox .pic{background:#000;display:flex;align-items:flex-end;justify-content:center}
+.mbox .pic img{width:100%;height:auto;display:block}
+.mbox .body{padding:22px;display:grid;gap:10px;align-content:center}
+.mbox h3{margin:0;font-size:28px;font-weight:800}
+.mbox.good h3{color:var(--teal-d)} .mbox.bad h3{color:var(--coral-d)} .mbox.ev h3{color:var(--violet)}
+.gain{font-size:22px;font-weight:800;color:var(--gold-d)}
+@media (max-width:560px){.mbox{grid-template-columns:1fr}.mbox .pic{max-height:200px;overflow:hidden}.mbox .pic img{width:50%}}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .3s ease-out}
+
+/* Result */
+.res{display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:center}
+@media (max-width:640px){.res{grid-template-columns:1fr}.res .pic{display:none}}
+.res .pic{background:#000;border-radius:20px;overflow:hidden}
+.res .pic img{width:100%;display:block}
+.bigstars{font-size:56px;color:var(--gold);letter-spacing:4px;line-height:1}
+.bigstars .off{color:#dfe5ef}
+.act{border-radius:16px;padding:14px 16px;background:#fff7e3;border:2px dashed var(--gold)}
+.act h4{margin:0 0 4px;color:var(--gold-d);font-size:17px;display:flex;align-items:center;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--muted);font-size:13px}
+.tw{overflow-x:auto}
+.lo{color:var(--coral-d);font-weight:800}.mid{color:var(--gold-d);font-weight:800}.hi{color:var(--teal-d);font-weight:800}
+label.sw{display:inline-flex;gap:8px;align-items:center;font-weight:800;font-size:14px;color:#fff;cursor:pointer}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+
+/* ── text directly on the stadium background ── */
+.card{background:transparent;box-shadow:none;padding:8px 0;border:0!important;color:#fff}
+h2{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.hint{color:#d6e4ff!important}
+.splash{background:none;box-shadow:none;grid-template-columns:1.15fr 1fr;min-height:0;overflow:visible}
+.splash .txt{background:none;padding:10px 0}
+.splash h1{background:linear-gradient(90deg,#ffe08a,#ffffff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}
+.splash p{color:#eef4ff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.splash .eyebrow{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.splash .by{color:var(--gold)}
+.splash .txt>span[style]{color:#9ff0b9!important}
+.stage3{background:none;min-height:0;align-items:flex-end}
+.stage3::before{display:none}
+.stage3 img{height:330px;margin-inline:-14px;filter:drop-shadow(0 14px 18px rgba(0,0,0,.55))}
+.stage3 img:nth-child(2){height:360px}
+@media (max-width:820px){.splash{grid-template-columns:1fr}.stage3 img{height:220px}.stage3 img:nth-child(2){height:240px}}
+.lgcard{background:none}
+.standings td{background:rgba(0,0,0,.35)}
+.qcard{background:none;padding:6px 0}
+.q{color:#fff;font-size:clamp(22px,3.2vw,32px);text-shadow:0 3px 12px rgba(0,0,0,.7)}
+.dots i{background:rgba(255,255,255,.3)}
+.ring{background:conic-gradient(var(--gold) calc(var(--p)*1%),rgba(255,255,255,.25) 0)}
+.ring span{background:#0d1b3d;color:#fff}
+.modal{background:rgba(3,9,24,.82)}
+.mbox{background:none;box-shadow:none;grid-template-columns:230px 1fr;color:#fff;max-width:760px}
+.mbox .pic{background:none}
+.mbox .pic img{filter:drop-shadow(0 12px 18px rgba(0,0,0,.6))}
+.mbox .body p{color:#eef4ff}
+.mbox.good h3{color:#5ff0a0}.mbox.bad h3{color:#ff8f8f}.mbox.ev h3{color:#c9b3ff}
+.gain{color:var(--gold)}
+.res .pic{background:none}
+.res .pic img{filter:drop-shadow(0 12px 18px rgba(0,0,0,.6))}
+.res p{color:#fff}
+.bigstars .off{color:rgba(255,255,255,.25)}
+.act{background:rgba(0,0,0,.35);border-color:var(--gold);color:#fff}
+.act h4{color:var(--gold)}
+table{color:#fff} th{color:#bcd0f5} td{border-bottom-color:rgba(255,255,255,.15)}
+.lo{color:#ff8f8f}.mid{color:#ffd166}.hi{color:#5ff0a0}
+.node .lbl{color:var(--ink)}
+.avatar{background:#fff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.wrap,.wrap>*,#view,#view>*{min-width:0;max-width:100%}
+.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.sc{background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:14px;display:grid;gap:8px;color:#fff}
+.sc .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.sc b{font-size:18px}
+.sc .stats{display:flex;flex-wrap:wrap;gap:6px}
+.sc .stats span{background:rgba(255,255,255,.12);border-radius:8px;padding:3px 8px;font-size:13px;font-weight:700}
+.delb{background:#d9534f;color:#fff!important;border:0;border-radius:12px;padding:8px 14px;font-weight:800;font-size:15px;box-shadow:0 4px 0 #a33a37;flex:none}
+#q{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:2px solid #39d36f;width:100%;max-width:420px;background:#fff;color:#15233f}
+</style></head><body>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header class="hud">
+    <div class="brand"><span class="logo" id="lg"></span><span>مختبر دوري مهارات العلوم<small>إعداد: د. أفنان الطلحي</small></span></div>
+    <div class="hudr" id="hudr"></div>
+  </header>
+  <main id="view" aria-live="polite"></main>
+</div>
+<div id="modal"></div>
+
+<script>
+document.documentElement.dir='rtl';document.documentElement.lang='ar';
+const IC={
+ flask:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 19A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg>',
+ atom:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1.8" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>',
+ trophy:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
+ clip:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg>',
+ map:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>',
+ star:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg>',
+ home:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+ shirt:'<svg viewBox="0 0 64 64" fill="currentColor"><path d="M22 6l-14 8 6 12 6-3v35h24V23l6 3 6-12-14-8c-2 5-6 8-10 8s-8-3-10-8z" opacity=".95"/></svg>',
+ test:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v13a2 2 0 0 0 4 0V3"/><path d="M10 11h4"/></svg>'};
+document.getElementById('lg').textContent='⚽';
+const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const LV={k:['معرفة',10,'lv-k'],t:['تطبيق',20,'lv-t'],s:['استدلال',30,'lv-s']};
+const BANK={
+ 1:{name:'الأول المتوسط',topics:'طبيعة العلم • الحركة والقوى والآلات البسيطة',stations:[
+  {id:'a1',t:'تقييم مصداقية المعلومات العلمية',a:'مقارنة إعلانين لمنتج واحد، وتحديد الادعاءات المدعومة بدليل والادعاءات بلا دليل.',q:[
+   ['k','أي المصادر الآتية أكثر موثوقية لمعرفة فاعلية دواء جديد؟',['بحث منشور في مجلة علمية محكّمة','إعلان الشركة المنتجة للدواء','منشور متداول في وسائل التواصل','رأي إحدى الصديقات'],'المجلات المحكّمة يراجع بحوثها علماء مستقلون قبل النشر، أما الإعلان فهدفه البيع.'],
+   ['t','إعلان يقول: «٩ من كل ١٠ أطباء ينصحون بمعجوننا» دون ذكر عدد الأطباء أو طريقة سؤالهم. ما الحكم الأنسب؟',['الادعاء غير كافٍ لأن البيانات وطريقة جمعها غير واضحة','الادعاء صحيح لأنه يذكر أطباء','الادعاء صحيح لأن النسبة كبيرة','لا يمكن الشك في أي إعلان'],'لتقويم الادعاء نسأل: من قال؟ وكم العينة؟ وكيف جُمعت البيانات؟'],
+   ['s','قالت طالبة: «شربت عصيرًا فخفّ صداعي، إذن العصير علاج للصداع». ما الخطأ في استنتاجها؟',['بنت حكمًا عامًّا على ملاحظة واحدة دون تجربة مضبوطة','لم تشرب كمية كافية من العصير','الصداع لا يمكن دراسته علميًّا','استنتاجها صحيح تمامًا'],'الاستنتاج العلمي يحتاج تكرارًا ومجموعة ضابطة؛ فقد يكون الصداع زال لسبب آخر.'],
+   ['s','أي مما يلي يجعل نتيجة تجربة أكثر قابلية للتصديق؟',['تكرار التجربة من باحثين مستقلين والحصول على النتائج نفسها','أن يجريها عالم مشهور مرة واحدة','أن تُنشر في إعلان تلفزيوني','أن تكون نتيجتها مفاجئة'],'التكرار المستقل من أهم معايير الثقة في التفسيرات العلمية.']]},
+  {id:'a2',t:'تحديد المفاهيم الأساسية في الفيزياء',a:'سباق سيارات لعبة: قياس المسافة بالمسطرة والزمن بالمؤقت، ثم حساب السرعة.',q:[
+   ['k','السرعة المتجهة تصف:',['مقدار السرعة واتجاه الحركة معًا','مقدار السرعة فقط','المسافة الكلية المقطوعة','زمن الرحلة'],'السرعة المتجهة = السرعة + الاتجاه، مثل ٦٠ كم/س نحو الشمال.'],
+   ['t','قطعت سيارة ١٢٠ كم في ساعتين. ما سرعتها المتوسطة؟',['٦٠ كم/س','٢٤٠ كم/س','١٢٠ كم/س','٣٠ كم/س'],'السرعة المتوسطة = المسافة ÷ الزمن = ١٢٠ ÷ ٢ = ٦٠ كم/س.'],
+   ['t','تغيّرت سرعة دراجة من ٢ م/ث إلى ٨ م/ث خلال ٣ ثوانٍ. ما تسارعها؟',['٢ م/ث²','٦ م/ث²','١٠ م/ث²','٣ م/ث²'],'التسارع = (السرعة النهائية − الابتدائية) ÷ الزمن = (٨ − ٢) ÷ ٣ = ٢ م/ث².'],
+   ['s','سيارة تدور في دوّار بسرعة ثابتة ٣٠ كم/س. هل هي متسارعة؟',['نعم، لأن اتجاه حركتها يتغير باستمرار','لا، لأن سرعتها ثابتة','لا، لأنها لا تتوقف','نعم، لأن سرعتها تزداد'],'التسارع تغيّر في السرعة المتجهة، وتغيّر الاتجاه وحده يكفي ليكون الجسم متسارعًا.']]},
+  {id:'a3',t:'تطبيق مفاهيم الآلات البسيطة',a:'صنع بكرة بخيط ومكبّ، ورفع كتاب بها ومقارنة القوة بالميزان النابضي.',q:[
+   ['k','البكرة الثابتة:',['تغيّر اتجاه القوة ولا تزيد مقدارها','تضاعف القوة المبذولة','تقلل المسافة إلى النصف','تلغي الحاجة إلى بذل قوة'],'البكرة الثابتة تجعل الرفع أسهل لأننا نسحب للأسفل بدل الرفع للأعلى، والفائدة الآلية لها ١.'],
+   ['t','دفعتِ جدارًا بقوة كبيرة دقيقة كاملة ولم يتحرك. كم الشغل الذي بذلتِه على الجدار؟',['صفر، لأن الجدار لم يتحرك','كبير، لأنك تعبتِ','يساوي القوة × الزمن','لا يمكن حسابه'],'الشغل = القوة × المسافة، والمسافة هنا صفر، فالشغل صفر.'],
+   ['t','رفعت طالبة صندوقًا وزنه ٥٠ نيوتن إلى رف ارتفاعه ٢ م. ما الشغل المبذول؟',['١٠٠ جول','٢٥ جول','٥٢ جول','٥٠ جول'],'الشغل = ٥٠ نيوتن × ٢ م = ١٠٠ جول.'],
+   ['s','لماذا يكون دفع كرسي متحرك على منحدر طويل أسهل من منحدر قصير بالارتفاع نفسه؟',['لأن المنحدر الطويل يقلل القوة اللازمة مقابل زيادة المسافة','لأن المنحدر الطويل يقلل الشغل إلى الصفر','لأن الكرسي يصبح أخف وزنًا','لأن المنحدر القصير لا يُعد آلة بسيطة'],'الآلة لا توفر الشغل، لكنها توزعه على مسافة أطول فتقل القوة المطلوبة.']]},
+  {id:'a4',t:'التمييز بين أنواع النماذج العلمية',a:'تصنيف بطاقات صور (مجسم، معادلة، محاكاة، خريطة) إلى نماذج مادية وفكرية وحاسوبية.',q:[
+   ['k','العلاقة «القوة = الكتلة × التسارع» مثال على نموذج:',['فكري (رياضي)','مادي','حاسوبي','تجريبي'],'المعادلات والأفكار والرسوم الذهنية نماذج فكرية.'],
+   ['t','يريد مهندسون دراسة أثر الاصطدام على ركاب السيارة دون تعريض أحد للخطر. أي نموذج أنسب؟',['دمى اختبار التصادم (نموذج مادي)','خريطة مفاهيم','معادلة السرعة فقط','صورة فوتوغرافية للسيارة'],'الدمى تُصنع بأبعاد ووزن الإنسان فتمثله ماديًّا وبأمان.'],
+   ['t','لماذا تُستخدم المحاكاة الحاسوبية في دراسة حركة الكواكب؟',['لأنها تمثل أحداثًا كبيرة أو بطيئة جدًا يصعب ملاحظتها مباشرة','لأنها لا تحتاج إلى أي بيانات','لأنها أرخص من الكتب','لأنها تعطي نتائج لا تخطئ أبدًا'],'النموذج الحاسوبي يختصر الزمن ويكبّر أو يصغّر الأحداث.'],
+   ['s','مجسم المجموعة الشمسية في المدرسة لا يبيّن المسافات الحقيقية بين الكواكب. ماذا نستنتج؟',['لكل نموذج حدود، ولا يطابق الشيء الحقيقي تمامًا','النموذج خاطئ ولا فائدة منه','الكواكب متقاربة فعلًا','يجب ألا نستخدم النماذج'],'النماذج تبسّط الواقع لتوضيح فكرة معينة، ولذلك نعرف حدود كل نموذج.']]},
+  {id:'a5',t:'استيعاب منهجية البحث العلمي',a:'تصميم تجربة إنبات بذور الفول: تحديد المتغير المستقل والتابع والثوابت.',q:[
+   ['k','الفرضية هي:',['تفسير مقترح قابل للاختبار','نتيجة نهائية مؤكدة','قانون علمي ثابت','خطوة لتسجيل البيانات فقط'],'الفرضية إجابة متوقعة نختبرها بالتجربة، وقد تُقبل أو تُرفض.'],
+   ['t','في تجربة دراسة أثر كمية الماء في نمو النبات، المتغير المستقل هو:',['كمية الماء','طول النبات','نوع التربة','عدد الأوراق'],'المتغير المستقل هو الذي نغيّره نحن عمدًا.'],
+   ['t','في التجربة نفسها، أيها يجب أن يبقى ثابتًا؟',['نوع النبات وكمية الضوء ونوع التربة','كمية الماء فقط','طول النبات','لا شيء يبقى ثابتًا'],'الثوابت عوامل نُبقيها متساوية حتى نتأكد أن التغير سببه المتغير المستقل.'],
+   ['s','زرعت طالبة نبتة في الضوء وأخرى في الظلام، لكنها سقت الأولى ماءً أكثر. لماذا لا تستطيع الحكم على أثر الضوء؟',['لأنها غيّرت أكثر من متغير في الوقت نفسه','لأن النبات لا يحتاج ضوءًا','لأنها استخدمت نبتتين','لأن التجربة تحتاج أسبوعًا فقط'],'في التجربة المضبوطة نغيّر متغيرًا واحدًا فقط.']]}
+ ]},
+ 2:{name:'الثاني المتوسط',topics:'طبيعة العلم • المخاليط والمحاليل • خصائص المادة',stations:[
+  {id:'b1',t:'تفسير خصائص المادة وحالاتها',a:'مقارنة سرعة انسياب العسل والزيت والماء على لوح مائل.',q:[
+   ['k','الخاصية التي تعبّر عن مقاومة السائل للجريان هي:',['اللزوجة','الكثافة','التوتر السطحي','الذائبية'],'كلما زادت اللزوجة صار السائل أبطأ في الانسياب، مثل العسل.'],
+   ['t','في أي حالة تكون الجسيمات متقاربة لكنها تنزلق حول بعضها بحرية؟',['السائلة','الصلبة','الغازية','البلازما فقط'],'السائل له حجم ثابت وشكل متغير لأن جسيماته متقاربة ومتحركة.'],
+   ['s','سُكب عسل بارد وعسل دافئ على لوح مائل في الوقت نفسه. أيهما يصل إلى الأسفل أولًا؟ ولماذا؟',['الدافئ، لأن اللزوجة تقل بارتفاع درجة الحرارة','البارد، لأنه أثقل','يصلان معًا لأنهما المادة نفسها','البارد، لأن لزوجته أقل'],'التسخين يزيد حركة الجسيمات فتضعف قوى التجاذب وتقل اللزوجة.'],
+   ['s','لماذا يمكن ضغط الهواء داخل المحقن المغلق بينما يصعب ضغط الماء؟',['لأن بين جسيمات الغاز مسافات كبيرة','لأن الماء أخف من الهواء','لأن جسيمات الهواء لا تتحرك','لأن المحقن لا يتسع للماء'],'جسيمات الغاز متباعدة فيمكن تقريبها، أما جسيمات السائل فمتقاربة أصلًا.']]},
+  {id:'b2',t:'تحليل العوامل المؤثرة في سرعة الذوبان',a:'سباق ذوبان: سكر ناعم ومكعب، في ماء دافئ وبارد، مع التحريك وبدونه.',q:[
+   ['k','في محلول الماء والملح، المذيب هو:',['الماء','الملح','الماء والملح معًا','لا يوجد مذيب'],'المذيب هو المادة الموجودة بكمية أكبر والتي يذوب فيها المذاب.'],
+   ['t','أي إجراء يسرّع ذوبان السكر في كوب الشاي؟',['التحريك واستخدام سكر ناعم','تبريد الشاي بالثلج','إضافة السكر كتلة واحدة كبيرة','ترك الكوب دون تحريك'],'التحريك وزيادة مساحة السطح ورفع الحرارة كلها تسرّع الذوبان.'],
+   ['s','لماذا تفقد المشروبات الغازية غازها بسرعة أكبر عند تركها في مكان دافئ؟',['لأن ذائبية الغازات في السوائل تقل بارتفاع الحرارة','لأن الغاز يتحول إلى سائل','لأن الحرارة تزيد ذائبية الغاز','لأن السكر يتبخر'],'على عكس معظم المواد الصلبة، الغازات تذوب أكثر في السوائل الباردة.'],
+   ['t','المحلول الذي لا يستطيع إذابة مزيد من المذاب عند درجة حرارة معينة يسمى:',['محلولًا مشبعًا','محلولًا مخففًا','محلولًا غير مشبع','مخلوطًا غير متجانس'],'عند الإشباع يبقى المذاب الزائد في القاع دون أن يذوب.']]},
+  {id:'b3',t:'تمييز أنواع المواد والمحاليل',a:'تصنيف عينات من المطبخ (ملح، رمل، عصير، ماء) إلى مخاليط متجانسة وغير متجانسة.',q:[
+   ['k','أي مما يلي مخلوط غير متجانس؟',['الرمل مع الماء','ماء مذاب فيه سكر','الهواء النقي','الخل'],'في المخلوط غير المتجانس نميّز مكوناته بالعين وتختلف من جزء لآخر.'],
+   ['t','لماذا يذوب السكر في الماء ولا يذوب الزيت فيه؟',['الماء مذيب قطبي يذيب المواد القطبية، والزيت غير قطبي','لأن الزيت أثقل من الماء','لأن السكر أصغر حجمًا فقط','لأن الماء لا يذيب أي شيء'],'القاعدة: الشبيه يذيب الشبيه.'],
+   ['t','أي مما يلي مادة نقية (مركب) وليس مخلوطًا؟',['الماء المقطّر','عصير البرتقال','ماء البحر','الهواء'],'الماء المقطر مركب ثابت التركيب H₂O، أما البقية فمخاليط.'],
+   ['s','كيف تفصلين ملحًا ذائبًا في الماء لتحصلي عليه صلبًا؟',['بالتبخير','بالترشيح بورق الترشيح','بالمغناطيس','بالتحريك'],'الملح الذائب يمر من ورق الترشيح، لكن التبخير يزيل الماء ويبقى الملح.']]},
+  {id:'b4',t:'تفسير خصائص الأحماض والقواعد',a:'كاشف الملفوف الأحمر: اختبار الخل والصابون وعصير الليمون وتصنيفها.',q:[
+   ['k','المحلول الذي رقمه الهيدروجيني pH = ٢ يكون:',['حمضيًّا قويًّا','قاعديًّا قويًّا','متعادلًا','قاعديًّا ضعيفًا'],'كلما قل الرقم الهيدروجيني عن ٧ زادت قوة الحمض.'],
+   ['t','تحوّل لون ورقة تبّاع الشمس الزرقاء إلى الأحمر عند غمسها في محلول. نوع المحلول:',['حمضي','قاعدي','متعادل','لا يمكن معرفته'],'الأحماض تحوّل تبّاع الشمس الأزرق إلى أحمر، والقواعد تحوّل الأحمر إلى أزرق.'],
+   ['t','الأيون الذي يتكوّن عندما يطلق الحمض أيون الهيدروجين في الماء:',['أيون الهيدرونيوم H₃O⁺','أيون الهيدروكسيد OH⁻','أيون الصوديوم Na⁺','أيون الكلوريد Cl⁻'],'أيون الهيدروجين يتحد مع جزيء ماء فيتكوّن H₃O⁺.'],
+   ['s','لماذا يُستخدم مضاد الحموضة لتخفيف حموضة المعدة؟',['لأنه مادة قاعدية تتعادل مع الحمض الزائد','لأنه حمض أقوى','لأنه يقتل البكتيريا','لأنه يزيد الرقم الهيدروجيني إلى ١٤'],'تفاعل الحمض مع القاعدة (التعادل) ينتج ملحًا وماءً ويقلل الحموضة.']]},
+  {id:'b5',t:'تطبيق خطوات الطريقة العلمية',a:'حل مشكلة حقيقية في الفصل (مثل ذبول نبتة) بخطوات الطريقة العلمية.',q:[
+   ['k','الخطوة الأولى في حل المشكلات بطريقة علمية:',['تحديد المشكلة','كتابة الاستنتاج','تحليل البيانات','عرض النتائج'],'لا يمكن البحث قبل أن نعرف بدقة ما المشكلة.'],
+   ['t','في تجربة أثر درجة حرارة الماء في سرعة ذوبان الملح، المتغير التابع هو:',['زمن ذوبان الملح','درجة حرارة الماء','نوع الملح','حجم الكأس'],'المتغير التابع هو ما نقيسه ويتأثر بتغيير المتغير المستقل.'],
+   ['t','لماذا نكرر التجربة عدة مرات؟',['للتأكد من صحة النتائج وتقليل الأخطاء','لإضاعة الوقت','لتغيير الفرضية في كل مرة','لأن المرة الأولى دائمًا خاطئة'],'تكرار المحاولات يجعل النتائج أكثر دقة وموثوقية.'],
+   ['s','في تجربة على سماد جديد، تُركت مجموعة نباتات دون سماد للمقارنة. ماذا تسمى؟',['المجموعة الضابطة','المجموعة التجريبية','المتغير المستقل','الفرضية'],'المجموعة الضابطة تكشف إن كان التغير بسبب السماد فعلًا.']]}
+ ]},
+ 3:{name:'الثالث المتوسط',topics:'طبيعة العلم • تغيرات الأرض • تركيب الذرة • الجدول الدوري',stations:[
+  {id:'c1',t:'طبيعة العلم والعلم والتقنية',a:'تتبّع تقنية واحدة (الجوال) والمعرفة العلمية التي بُنيت عليها.',q:[
+   ['k','ما الفرق بين العلم والتقنية؟',['العلم يفسر الظواهر، والتقنية تطبيق المعرفة لحل المشكلات','لا فرق بينهما','التقنية أقدم دائمًا من العلم','العلم يصنع الأجهزة فقط'],'العلم يسأل «لماذا وكيف؟» والتقنية تحوّل الإجابة إلى أداة أو حل.'],
+   ['t','أي مما يلي مثال على تقنية؟',['جهاز رصد الزلازل (السيزموجراف)','نظرية الصفائح الأرضية','ملاحظة حدوث زلزال','فرضية سبب البراكين'],'الجهاز أداة صُنعت بتطبيق المعرفة العلمية.'],
+   ['s','عدّل العلماء نموذج الذرة عدة مرات عبر التاريخ. علامَ يدل ذلك؟',['المعرفة العلمية قابلة للتغير عند ظهور أدلة جديدة','العلماء لا يتفقون أبدًا','النماذج القديمة كانت بلا فائدة','العلم لا يصل إلى نتائج'],'من خصائص العلم أنه يتطور ويصحح نفسه بالأدلة.'],
+   ['t','النظرية العلمية هي:',['تفسير مدعوم بأدلة كثيرة من ملاحظات وتجارب متكررة','تخمين لم يُختبر','رأي شخصي لعالم','وصف لما يحدث دون تفسير'],'النظرية أقوى من الفرضية لأنها اختُبرت مرات كثيرة.']]},
+  {id:'c2',t:'الزلازل والبراكين والصفائح الأرضية',a:'نموذج الصفائح بقطع البسكويت فوق المربى: تقارب وتباعد وانزلاق.',q:[
+   ['k','أي الموجات الزلزالية تصل إلى محطة الرصد أولًا؟',['الموجات الأولية','الموجات الثانوية','الموجات السطحية','تصل جميعها معًا'],'الموجات الأولية الأسرع، ثم الثانوية، ثم السطحية الأكثر تدميرًا.'],
+   ['t','النقطة على سطح الأرض التي تقع فوق بؤرة الزلزال مباشرة تسمى:',['المركز السطحي','البؤرة','الصدع','الفوهة'],'البؤرة داخل الأرض، والمركز السطحي فوقها على السطح.'],
+   ['s','لماذا تتركز معظم الزلازل والبراكين في «حزام النار» حول المحيط الهادئ؟',['لأنه يقع عند حدود الصفائح الأرضية','لأن مياه المحيط ساخنة','لأن القمر يجذبه أكثر','لأن صخوره أقدم'],'حركة الصفائح عند حدودها تسبب تكسر الصخور وصعود الصهارة.'],
+   ['t','ماذا يحدث عند حدود صفيحتين متباعدتين في قاع المحيط؟',['تصعد الصهارة وتتكون قشرة محيطية جديدة','تختفي القشرة في الوشاح','تتكون سلاسل جبلية عالية فقط','لا يحدث شيء'],'عند حيد وسط المحيط تتباعد الصفائح وتبرد الصهارة مكوّنة قشرة جديدة.']]},
+  {id:'c3',t:'وصف تركيب الذرة',a:'بناء نموذج ذرة الكربون بالصلصال الملون: بروتونات ونيوترونات وإلكترونات.',q:[
+   ['k','الجسيمات الموجودة في نواة الذرة:',['البروتونات والنيوترونات','الإلكترونات فقط','الإلكترونات والبروتونات','النيوترونات فقط'],'النواة موجبة لوجود البروتونات، والإلكترونات تدور حولها.'],
+   ['t','ذرة عددها الذري ٦ وعددها الكتلي ١٤. كم عدد النيوترونات فيها؟',['٨','٦','١٤','٢٠'],'عدد النيوترونات = العدد الكتلي − العدد الذري = ١٤ − ٦ = ٨.'],
+   ['s','ذرتان في كل منهما ٦ بروتونات؛ الأولى فيها ٦ نيوترونات والثانية ٨. ما العلاقة بينهما؟',['نظيران لعنصر واحد','عنصران مختلفان','أيونان موجبان','مركبان كيميائيان'],'عدد البروتونات يحدد العنصر، واختلاف النيوترونات يعني نظائر.'],
+   ['t','كيف يصف النموذج الذري الحديث مكان الإلكترونات؟',['في سحابة إلكترونية حول النواة يصعب تحديد موقعها بدقة','ملتصقة بالبروتونات داخل النواة','في مدارات دائرية ثابتة مثل الكواكب تمامًا','موزعة داخل كرة موجبة'],'النموذج الحديث يصف أماكن احتمال وجود الإلكترون.']]},
+  {id:'c4',t:'تنظيم الجدول الدوري',a:'ترتيب بطاقات ١٨ عنصرًا في دورات ومجموعات حسب العدد الذري.',q:[
+   ['k','تُرتّب العناصر في الجدول الدوري الحديث حسب:',['العدد الذري','العدد الكتلي','تاريخ الاكتشاف','الحالة الفيزيائية'],'رتّب موزلي العناصر حسب العدد الذري فظهرت الخصائص بشكل دوري.'],
+   ['t','العناصر في المجموعة الواحدة تتشابه في:',['الخصائص الكيميائية','العدد الذري','الكتلة الذرية','عدد مستويات الطاقة'],'تتشابه لأن لها العدد نفسه من إلكترونات المستوى الخارجي.'],
+   ['s','عنصر لامع وموصل للكهرباء وقابل للطرق. أين يقع غالبًا في الجدول الدوري؟',['في يسار الجدول ووسطه مع الفلزات','في أقصى اليمين مع الغازات النبيلة','في المجموعة ١٧ فقط','خارج الجدول الدوري'],'هذه خصائص الفلزات، وهي تشغل معظم يسار الجدول ووسطه.'],
+   ['t','الصف الأفقي في الجدول الدوري يسمى:',['دورة','مجموعة','عائلة','فئة'],'الصفوف دورات، والأعمدة مجموعات.']]},
+  {id:'c5',t:'النواة والنشاط الإشعاعي',a:'محاكاة عمر النصف بقطع النقود: رمي القطع وإزالة «الوجه» في كل جولة.',q:[
+   ['k','جسيم ألفا يتكوّن من:',['بروتونين ونيوترونين','إلكترون واحد','نيوترون واحد','أربعة إلكترونات'],'جسيم ألفا يشبه نواة الهيليوم.'],
+   ['t','عنصر مشع عمر النصف له ١٠ سنوات. كم يبقى من عينة كتلتها ٨٠ جم بعد ٢٠ سنة؟',['٢٠ جم','٤٠ جم','١٠ جم','٠ جم'],'بعد ١٠ سنوات يبقى ٤٠ جم، وبعد ٢٠ سنة يبقى ٢٠ جم.'],
+   ['t','عند انبعاث جسيم بيتا من النواة:',['يتحول نيوترون إلى بروتون فيزداد العدد الذري بواحد','يقل العدد الذري باثنين','لا يتغير العنصر','تفقد النواة بروتونين'],'جسيم بيتا إلكترون سريع ينتج من تحوّل نيوترون إلى بروتون.'],
+   ['s','لماذا يُستخدم الكربون-١٤ لتقدير أعمار الحفريات؟',['لأنه يتحلل بمعدل ثابت معروف (عمر النصف)','لأنه لا يتحلل أبدًا','لأنه موجود في الصخور فقط','لأنه أثقل العناصر'],'بمعرفة الكمية المتبقية وعمر النصف نحسب الزمن المنقضي.']]}
+ ]}
+};
+
+(function(){
+ const all={};[1,2,3].forEach(g=>BANK[g].stations.forEach(s=>all[s.id]=s));
+ const NEW=[
+  {id:'a6',t:'قوانين نيوتن للحركة',a:'سيارة البالون: بالون منفوخ مثبّت بقشة على خيط مشدود، وتُطلق الطالبات الهواء لتمثيل القانون الثالث.',q:[
+   ['k','ينص القانون الأول لنيوتن على أن الجسم:',['يبقى ساكنًا أو متحركًا بسرعة ثابتة ما لم تؤثر فيه قوة محصلة','يتوقف دائمًا إذا لم يُدفع','يتسارع دائمًا بالمقدار نفسه','يتحرك نحو الأرض فقط'],'هذا هو القصور الذاتي: الجسم يقاوم تغيير حالته الحركية.'],
+   ['t','إذا كانت القوى المؤثرة في جسم متزنة، فإن القوة المحصلة:',['تساوي صفرًا','تساوي مجموع القوى','تزداد مع الزمن','تساوي وزن الجسم دائمًا'],'القوى المتزنة يلغي بعضها بعضًا، فلا تتغير حركة الجسم.'],
+   ['t','قوة محصلة مقدارها ٢٠ نيوتن تؤثر في جسم كتلته ٤ كجم. ما تسارعه؟',['٥ م/ث²','٨٠ م/ث²','١٦ م/ث²','٢٤ م/ث²'],'القانون الثاني: التسارع = القوة ÷ الكتلة = ٢٠ ÷ ٤ = ٥ م/ث².'],
+   ['s','وقفت طالبة على لوح تزلج ودفعت الجدار، فتحركت هي إلى الخلف. أي قانون يفسر ذلك؟',['القانون الثالث: لكل فعل رد فعل مساوٍ في المقدار ومعاكس في الاتجاه','القانون الأول: القصور الذاتي','قانون الجاذبية فقط','لا يفسره أي قانون'],'دفعت الجدار فدفعها الجدار بقوة مساوية في الاتجاه المعاكس.']]},
+  {id:'b6',t:'أسلوب العلم',a:'تصنيف عبارات إعلانية وعبارات من كتب العلوم إلى «علم» و«علم زائف» مع ذكر الدليل.',q:[
+   ['k','العلم هو:',['طريقة منظمة لدراسة العالم الطبيعي والإجابة عن الأسئلة بالملاحظة والتجريب','مجموعة آراء شخصية','حفظ المعلومات من الكتب فقط','اختراع الأجهزة فقط'],'العلم يعتمد على الأدلة التي نجمعها بالملاحظة والتجريب.'],
+   ['t','عند جمع المعلومات في خطوة «الملاحظة» نستخدم:',['الحواس كلها مع الالتزام بقواعد السلامة','حاسة البصر فقط','التخمين دون حواس','آراء الآخرين فقط'],'الملاحظة العلمية تستخدم الحواس الخمس، مع الحذر في التذوق والشم.'],
+   ['t','التخمين العلمي الذي يوضح كيف ترتبط المتغيرات بعضها ببعض يسمى:',['الفرضية','الاستنتاج','النظرية','القانون'],'الفرضية إجابة مقترحة قابلة للاختبار بالتجربة.'],
+   ['s','لاحظ سالم أن الطيور الطنانة تشرب من الأزهار الحمراء، فاستنتج أنها لا تحب إلا اللون الأحمر دون أي تجربة. ما الخطوة الناقصة؟',['اختبار الفرضية بتجربة مضبوطة، مثل وضع أزهار بألوان مختلفة','تكرار الملاحظة يومًا واحدًا فقط','سؤال أفراد العائلة','لا ينقصه شيء'],'الملاحظة تولّد فرضية، والفرضية تحتاج تجربة تختبرها قبل الاستنتاج.']]},
+  {id:'c6',t:'الزلازل',a:'نموذج المباني المقاومة للزلازل بأعواد خشبية ومارشميلو على صينية جيلي، ثم هزّ الصينية ومقارنة التصاميم.',q:[
+   ['k','أي الموجات الزلزالية تصل إلى محطة الرصد أولًا؟',['الموجات الأولية','الموجات الثانوية','الموجات السطحية','تصل جميعها معًا'],'الموجات الأولية الأسرع، ثم الثانوية، ثم السطحية الأكثر تدميرًا.'],
+   ['t','النقطة على سطح الأرض التي تقع فوق بؤرة الزلزال مباشرة تسمى:',['المركز السطحي','البؤرة','الصدع','الفوهة'],'البؤرة داخل الأرض، والمركز السطحي فوقها على السطح.'],
+   ['t','الجهاز الذي يسجّل الموجات الزلزالية يسمى:',['السيزموجراف','البارومتر','الأميتر','الهيجرومتر'],'السيزموجراف يرسم تسجيلًا للموجات يُستخدم لتحديد قوة الزلزال وموقعه.'],
+   ['s','لماذا تحدث الزلازل؟',['لتراكم الإجهادات في صخور القشرة حتى تنكسر وتتحرك فجأة على امتداد صدع','بسبب هبوب الرياح القوية','بسبب حرارة الشمس','بسبب جاذبية القمر فقط'],'عند انكسار الصخور تتحرر الطاقة المختزنة على شكل موجات زلزالية.']]},
+  {id:'c7',t:'البراكين والصفائح الأرضية',a:'نموذج الصفائح بقطع البسكويت فوق المربى لتمثيل التقارب والتباعد والانزلاق، وبركان صغير بالخل وصودا الخبز.',q:[
+   ['k','الصهارة التي تخرج إلى سطح الأرض تسمى:',['اللابة','الماجما داخل الأرض','الرماد فقط','الصخور الرسوبية'],'تسمى الصهارة ماجما داخل الأرض، فإذا خرجت إلى السطح سُميت لابة.'],
+   ['s','لماذا تتركز معظم الزلازل والبراكين في «حزام النار» حول المحيط الهادئ؟',['لأنه يقع عند حدود الصفائح الأرضية','لأن مياه المحيط ساخنة','لأن القمر يجذبه أكثر','لأن صخوره أقدم'],'حركة الصفائح عند حدودها تسبب تكسر الصخور وصعود الصهارة.'],
+   ['t','ماذا يحدث عند حدود صفيحتين متباعدتين في قاع المحيط؟',['تصعد الصهارة وتتكون قشرة محيطية جديدة','تختفي القشرة في الوشاح','تتكون سلاسل جبلية عالية فقط','لا يحدث شيء'],'عند حيد وسط المحيط تتباعد الصفائح وتبرد الصهارة مكوّنة قشرة جديدة.'],
+   ['s','تكوّنت الحرّات البركانية في المملكة، مثل حرة رهط قرب المدينة المنورة، بسبب:',['نشاط بركاني مرتبط بتباعد الصفيحة العربية عن الإفريقية','سقوط النيازك','تآكل الرياح للجبال','تراكم الرمال'],'تباعد الصفيحتين عند البحر الأحمر سمح للصهارة بالصعود وتكوين الحرّات.']]}
+ ];
+ NEW.forEach(s=>all[s.id]=s);
+ all.a2.t='الحركة: السرعة والتسارع';
+ all.b5.t='حل المشكلات بطريقة علمية';
+ all.b3.t='المحاليل والذائبية: أنواع المخاليط';
+ all.b2.t='المحاليل والذائبية: سرعة الذوبان';
+ all.b4.t='المحاليل الحمضية والقاعدية';
+ all.c1.t='طبيعة العلم والتقنية والمجتمع';
+ const W={a5:['الفصل ١: العلم وعملياته','استيعاب منهجية البحث العلمي',''],
+  a4:['الفصل ١: النماذج العلمية','التمييز بين أنواع النماذج العلمية',''],
+  a1:['الفصل ١: تقويم التفسيرات العلمية','تقييم مصداقية المعلومات العلمية',''],
+  a2:['الفصل ٢: الحركة','تحديد المفاهيم الأساسية في الفيزياء',''],
+  a6:['الفصل ٢: قوانين نيوتن للحركة','تحديد المفاهيم الأساسية في الفيزياء',''],
+  a3:['الفصل ٢: الشغل والآلات البسيطة','تطبيق مفاهيم الآلات البسيطة',''],
+  b6:['الفصل ١: أسلوب العلم','التعريف بأساسيات العلم وطرق البحث العلمي',''],
+  b5:['الفصل ١: حل المشكلات بطريقة علمية','تطبيق خطوات الطريقة العلمية وتصميم التجارب',''],
+  b3:['الفصل ٢: المحاليل والذائبية','تمييز أنواع المواد والمحاليل',''],
+  b2:['الفصل ٢: المحاليل والذائبية','تحليل العوامل المؤثرة في سرعة الذوبان',''],
+  b4:['الفصل ٢: المحاليل الحمضية والقاعدية','تفسير خصائص الأحماض والقواعد',''],
+  c1:['طبيعة العلم: أسلوب العلم • عمل العلم • العلم والتقنية','نافس ٢-١: ربط تطور المعرفة بطبيعة العلم','من نواتج نافس'],
+  c6:['تغيرات الأرض: الزلازل','نافس: علوم الأرض والفضاء','من نواتج نافس'],
+  c7:['تغيرات الأرض: البراكين والصفائح الأرضية','نافس: علوم الأرض والفضاء','من نواتج نافس'],
+  c3:['تركيب الذرة','نافس ٢-١ ن١: تطور النموذج الذري','من نواتج نافس'],
+  c5:['تركيب الذرة: النواة','نافس ٢-١ ن١ م٤: جسيمات ألفا وبيتا وعمر النصف','من نواتج نافس'],
+  c4:['الجدول الدوري','نافس ٢-١ ن٥: تنظيم الجدول الدوري','من نواتج نافس']};
+ Object.keys(W).forEach(k=>{all[k].l=W[k][0];all[k].w=W[k][1];all[k].m=W[k][2]});
+ BANK[1].stations=['a5','a4','a1','a2','a6','a3'].map(k=>all[k]);
+ BANK[2].stations=['b6','b5','b3','b2','b4'].map(k=>all[k]);
+ BANK[3].stations=['c1','c6','c7','c3','c5','c4'].map(k=>all[k]);
+ BANK[1].topics='طبيعة العلم • الحركة والقوى والآلات البسيطة';
+ BANK[2].topics='طبيعة العلم • المخاليط والمحاليل';
+ BANK[3].topics='طبيعة العلم وتغيرات الأرض • تركيب الذرة • الجدول الدوري';
+})();
+
+const EVENTS=[
+ {id:'x2',ic:'✨',t:'نقاط مضاعفة',d:'الإجابة الصحيحة في هذا السؤال تساوي ضعف النقاط!'},
+ {id:'retry',ic:'🔁',t:'فرصة ثانية',d:'إن أخطأتن، تحصلن على محاولة أخرى بنصف النقاط.'},
+ {id:'cap',ic:'👑',t:'سؤال القائدة',d:'تجيب قائدة الفصل وحدها دون مساعدة، والإجابة الصحيحة تضيف ١٠ نقاط مكافأة.'},
+ {id:'time',ic:'⏱️',t:'وقت إضافي',d:'لديكن ٩٠ ثانية بدل ٤٥ ثانية.'},
+ {id:'move',ic:'🤸',t:'فعالية حركية',d:'قفن جميعًا ومثّلن المفهوم بحركة الجسم ٢٠ ثانية قبل الإجابة، ولكن ٥ نقاط للمشاركة.'},
+ {id:'pair',ic:'🤝',t:'تشاور الثنائيات',d:'تتشاور كل طالبتين ٣٠ ثانية، ثم تعلن المجموعة إجابتها.'}];
+const KEY='maharat-gallery-v1';
+let mem={};
+try{const x=localStorage.getItem(KEY);if(x)mem=JSON.parse(x)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
+let S={grade:null,cls:null,st:null,i:0,ok:0,pts:0,goals:0,timer:true,t:null,left:0,res:[]};
+const V=document.getElementById('view'),M=document.getElementById('modal'),HR=document.getElementById('hudr');
+const ck=(g,s)=>s+'/'+g;
+const TEACHER=false;
+const LINK=location.origin+'/';
+let LEAGUE=null,PIN=null;try{PIN=sessionStorage.getItem('tpin')}catch(e){}
+// نسخة المعرض: كل شيء يُحفظ على جهاز الزائر فقط، ولا يُرسل أي اسم أو نتيجة
+async function api(method){if(method==='POST')return {};const league={};for(const k in mem){if(k==='players')continue;const v=mem[k],st=Object.values(v.st||{});league[k]={pts:v.pts||0,goals:v.goals||0,pl:st.length,sr:st.reduce((n,x)=>n+x.stars,0)}}return {league}}
+function loadLeague(){api('GET','?mode=league').then(j=>{LEAGUE=j.league||{};if(document.getElementById('lgtbl'))home()}).catch(()=>{})}
+window.addEventListener('hashchange',()=>location.reload());
+const prec=(c,n)=>{mem.players=mem.players||{};const P=mem.players[c]||(mem.players[c]={});return P[n]||(P[n]={pts:0,goals:0,st:{}})};
+const curRec=()=>S.name?prec(S.cls,S.name):rec(S.cls);
+const rec=k=>{if(k==='players')throw 0;return mem[k]||(mem[k]={pts:0,goals:0,st:{}})};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function stopT(){if(S.t){clearInterval(S.t);S.t=null}}
+function hud(extra){HR.innerHTML=(extra||'')+`<button class="pill" id="hHome">${IC.home} الرئيسية</button>`;document.getElementById('hHome').onclick=home}
+function clsHud(){const r=curRec();return `${S.name?`<span class="pill gold">${esc(S.name)}</span>`:''}<span class="pill gold">فصل ${AR(S.cls)}</span><span class="pill">${IC.star} ${AR(r.pts)} نقطة</span><span class="pill">⚽ ${AR(r.goals||0)} هدف</span>`}
+
+/* confetti */
+const cv=document.getElementById('confetti'),cx=cv.getContext('2d');let parts=[],raf=null;
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;cv.width=innerWidth;cv.height=innerHeight;
+ const cols=['#f4b42a','#14a38b','#7b4fd6','#ef5b5b','#2f8fe0'];
+ for(let i=0;i<140;i++)parts.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:Math.random()*-12-4,s:6+Math.random()*6,c:cols[i%5],r:Math.random()*6,life:120});
+ if(!raf)tick()}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;p.life--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore()});
+ parts=parts.filter(p=>p.life>0&&p.y<cv.height+20);raf=parts.length?requestAnimationFrame(tick):(cx.clearRect(0,0,cv.width,cv.height),null)}
+
+function home(){
+  stopT();M.innerHTML='';
+  if(TEACHER){HR.innerHTML=`<span class="pill gold">وضع المعلمة</span><label class="sw"><input type="checkbox" id="tmr" ${S.timer?'checked':''}> مؤقت ٤٥ ثانية</label><button class="pill" id="rep">${IC.clip} تقرير المعلمة</button><button class="pill" id="lnk">الروابط</button>`;
+  document.getElementById('tmr').onchange=e=>S.timer=e.target.checked;document.getElementById('rep').onclick=report;document.getElementById('lnk').onclick=links;}
+  else HR.innerHTML='';
+  if(LEAGUE===null)loadLeague();const lg=[];for(const g of [1,2,3])for(const s of [1,2,3]){const k=ck(g,s),L=(LEAGUE||{})[k]||{};lg.push({k,p:L.pts||0,gl:L.goals||0,pl:L.pl||0,sr:L.sr||0})}
+  lg.sort((a,b)=>b.p-a.p||b.gl-a.gl);
+  const pod=[lg[1],lg[0],lg[2]],cls=['p2','p1','p3'],rk=[2,1,3];
+  V.innerHTML=`<div style="display:grid;gap:14px">
+  <section class="splash">
+    <div class="txt"><span class="eyebrow">العلوم – المرحلة المتوسطة</span><h1>مختبر دوري مهارات العلوم</h1><span style="font-weight:800;font-size:20px;color:#0f7a3a">بطولة علمية بين الفصول</span>
+    <p>تحدٍّ بين الفصول التسعة لتنمية مهارات العلوم. كل إجابة صحيحة هدف، وكل محطة خطوة نحو كأس الدوري.</p>
+    <span class="by">إعداد: د. أفنان الطلحي</span></div>
+    <div class="stage3" aria-hidden="true"><img src="sp-book.png" alt=""><img src="sp-clip.png" alt=""><img src="sp-cele.png" alt=""></div>
+  </section>
+  <section class="card"><h2>⚽ اختاري الدوري</h2>
+   <div class="worlds">${[1,2,3].map(g=>`<button class="world w${g}" data-g="${g}"><span class="num">${AR(g)}</span><span class="crest">${AR(g)}</span><b>${BANK[g].name}</b><span class="tp">${BANK[g].topics}</span><span class="go">${AR(BANK[g].stations.length)} مباريات ← ادخلي الملعب</span></button>`).join('')}</div>
+  </section>
+  <section class="card lgcard">
+   <div class="lg-head">${IC.trophy.replace('class="ico"','')}<div><b>دوري المرحلة المتوسطة</b><div class="hint" style="color:#9fe8b8">جدول الترتيب: الفصول التسعة بالنقاط ثم الأهداف</div></div></div>
+   <div class="tw"><table class="standings" id="lgtbl"><thead><tr><th>المركز</th><th style="text-align:right">الفصل</th><th>لعب</th><th>الأهداف</th><th>النجوم</th><th>النقاط</th></tr></thead><tbody>
+   ${lg.map((r,i)=>`<tr class="${r.p>0&&i<3?'t'+(i+1):''}"><td>${r.p>0&&i<3?['🥇','🥈','🥉'][i]:AR(i+1)}</td><td class="tm">فصل ${AR(r.k)} <small style="opacity:.7">${['','الأول','الثاني','الثالث'][+r.k.split('/')[1]]}</small></td><td>${AR(r.pl)}</td><td>${AR(r.gl)}</td><td>${AR(r.sr)}</td><td>${AR(r.p)}</td></tr>`).join('')}
+   </tbody></table></div>
+   <p class="hint" style="color:#9fe8b8;margin:10px 0 0">النقاط: معرفة ${AR(10)}، تطبيق ${AR(20)}، استدلال ${AR(30)}، والفعاليات المفاجئة تضاعفها. تُحفظ النتائج على هذا الجهاز فقط.</p>
+  </section></div>`;
+  V.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.grade=+b.dataset.g;pickClass()});
+}
+function links(){
+  modal('ev','sp-clip.png',`<h3>روابط اللعبة</h3>
+   <p style="margin:0"><b>رابط الطالبات:</b> يلعبن فيه بأسمائهن من أي جوال، وتصل نتائجهن إلى تقريرك.</p>
+   <div class="row" style="justify-content:flex-start"><code dir="ltr" style="background:#fff;color:#15233f;padding:6px 10px;border-radius:8px;font-size:13px;word-break:break-all">${LINK}</code><button class="b3 w" data-cp="${LINK}">نسخ</button></div>
+   <p style="margin:0"><b>رابط المعلمة:</b> فيه التقرير والمؤقت والحذف، ويفتح التقرير برمز المعلمة.</p>
+   <div class="row" style="justify-content:flex-start"><code dir="ltr" style="background:#fff;color:#15233f;padding:6px 10px;border-radius:8px;font-size:13px;word-break:break-all">${LINK}#teacher</code><button class="b3 w" data-cp="${LINK}#teacher">نسخ</button></div>
+   <p class="hint" style="margin:0">نتائج الطالبات تُحفظ لدى المعلمة من أي جهاز، ويفتح التقرير برمز المعلمة.</p>
+   <div><button class="b3 g" id="cl">إغلاق</button></div>`);
+  M.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='تم النسخ'}catch(e){const c=b.previousElementSibling;const r=document.createRange();r.selectNodeContents(c);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);b.textContent='حدّدي ثم انسخي'}});
+  document.getElementById('cl').onclick=()=>M.innerHTML='';
+}
+function askName(){
+  hud();
+  V.innerHTML=`<section class="card" style="max-width:560px;margin:0 auto"><h2>⚽ من اللاعبة؟</h2>
+   <form id="nf" style="display:grid;gap:12px" novalidate>
+    <label for="nm" style="font-weight:800;font-size:18px">اكتبي اسمك أو لقبك</label>
+    <input id="nm" autocomplete="off" maxlength="40" value="${esc(S.lastName||'')}" style="font-family:inherit;font-size:20px;padding:14px 16px;border-radius:14px;border:3px solid #39d36f;background:#fff;color:#15233f">
+    <span id="ne" style="color:#ff8f8f;font-weight:800;min-height:1.4em"></span>
+    <div><button class="b3 g" type="submit">ادخلي الملعب – فصل ${AR(S.cls)}</button></div>
+   </form></section>`;
+  const f=document.getElementById('nf'),i=document.getElementById('nm');i.focus();
+  f.onsubmit=e=>{e.preventDefault();const v=i.value.trim().replace(/\s+/g,' ');
+    if(v.length<2){document.getElementById('ne').textContent='اكتبي اسمًا للاعبة.';i.focus();return}
+    S.name=v;S.lastName=v;prec(S.cls,v);save();board()};
+}
+function pickClass(){
+  const g=S.grade;hud();
+  const grad=['','w1','w2','w3'][g];
+  V.innerHTML=`<section class="card"><h2>${IC.atom} ${BANK[g].name}: اختاري الفريق</h2>
+  <div class="jerseys">${[1,2,3].map(s=>{const m=mem[ck(g,s)]||{};return `<button class="jersey ${grad}" data-s="${s}">${IC.shirt}<span class="n">${AR(ck(g,s))}</span><small>${AR(m.pts||0)} نقطة • ${AR(m.goals||0)} هدف</small></button>`}).join('')}</div></section>`;
+  V.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.cls=ck(g,+b.dataset.s);S.name=null;if(TEACHER)board();else askName()});
+}
+const NODES5=[[78,64],[66,33],[53,64],[40,33],[28,64]],NODES6=[[81,64],[70,33],[59,64],[48,33],[37,64],[26,33]];let NODES=NODES5;
+function board(){
+  stopT();M.innerHTML='';
+  const g=S.grade,r=curRec(),sts=BANK[g].stations;
+  hud(clsHud());
+  NODES=sts.length===6?NODES6:NODES5;const nextI=sts.findIndex(st=>!r.st[st.id]);const cur=nextI<0?sts.length-1:nextI;
+  const pts=NODES.map(([x,y])=>[x*10,y*7.5]);
+  let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];const mx=(x0+x1)/2;d+=` C${mx},${y0} ${mx},${y1} ${x1},${y1}`}
+  const L=pts[pts.length-1];d+=` C${L[0]-60},${L[1]} 150,220 130,170`;
+  V.innerHTML=`<section class="card"><div class="row"><h2>⚽ ملعب المباريات – ${BANK[g].name}</h2><span class="hint">المباراة الذهبية النابضة هي التالية</span></div>
+  <div class="map">
+   <svg viewBox="0 0 1000 750" preserveAspectRatio="none" aria-hidden="true">
+    <path d="${d}" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="14" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="12 9" stroke-linecap="round"/>
+   </svg>
+   <div class="flag">${IC.trophy.replace('class="ico"','')}<span>كأس الدوري</span></div>
+   ${sts.map((st,i)=>{const dn=r.st[st.id];return `<button class="node ${dn?'ok':''} ${i===nextI?'next':''}" data-i="${i}" style="left:${NODES[i][0]}%;top:${NODES[i][1]}%"><span class="dot">${AR(i+1)}</span><span class="lbl">${st.t}<br><small style="color:#b3341f;font-weight:700">${st.m||""}</small></span><span class="st">${dn?'★'.repeat(dn.stars)+'☆'.repeat(3-dn.stars):''}</span></button>`}).join('')}
+   <div class="avatar" style="left:${NODES[cur][0]}%;top:${NODES[cur][1]}%"><img src="sp-clip.png" alt=""></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="b3 w" id="bk">${S.name?'لاعبة أخرى':'تغيير الفصل'}</button>${nextI>=0?`<button class="b3 g" id="nx">ابدئي المباراة ${AR(cur+1)}</button>`:`<span class="chip lv-k">أنهى الفصل الرحلة كاملة!</span>`}</div></section>`;
+  V.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>startSt(+b.dataset.i));
+  document.getElementById('bk').onclick=()=>{if(S.name){S.name=null;askName()}else pickClass()};
+  const nx=document.getElementById('nx');if(nx)nx.onclick=()=>startSt(cur);
+}
+function startSt(i){S.st=BANK[S.grade].stations[i];S.i=0;S.ok=0;S.pts=0;S.goals=0;S.hadEv=false;S.res=[];
+  modal('ev','sp-clip.png',`<span class="chip evtag">المباراة ${AR(i+1)} • ${BANK[S.grade].name}</span><h3>${S.st.t}</h3><p style="margin:0"><b>الدرس:</b> ${S.st.l||''}</p><p style="margin:0"><b>المهارة المستهدفة:</b> ${S.st.w||''}</p><p style="margin:0;color:#ffb4a8;font-weight:800">${S.st.m||''}</p><div><button class="b3 g" id="kick">صافرة البداية</button></div>`);
+  const k=document.getElementById('kick');k.focus();k.onclick=()=>{M.innerHTML='';ask()};}
+function modal(kind,img,html){M.innerHTML=`<div class="modal"><div class="mbox ${kind}"><div class="pic"><img src="${img}" alt=""></div><div class="body">${html}</div></div></div>`}
+function ask(){
+  stopT();S.ev=null;S.tries=0;M.innerHTML='';
+  if((!S.hadEv&&S.i===2)||Math.random()<0.35){
+    S.ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];S.hadEv=true;showQ(true);
+    modal('ev','sp-cele.png',`<span class="chip evtag">فعالية مفاجئة</span><h3>${S.ev.ic} ${S.ev.t}</h3><p style="margin:0;font-size:18px">${S.ev.d}</p><div><button class="b3 v" id="go">ابدئي السؤال</button></div>`);
+    const go=document.getElementById('go');go.focus();go.onclick=()=>{M.innerHTML='';startTimer()};return}
+  showQ(false);startTimer();
+}
+function showQ(){
+  const q=S.st.q[S.i],lv=LV[q[0]];
+  const opts=shuffle(q[2].map((t,j)=>({t,c:j===0})));
+  hud(clsHud());
+  const dots=[0,1,2,3].map(j=>`<i class="${j<S.i?(S.res[j]?'ok':'no'):j===S.i?'on':''}"></i>`).join('');
+  const T=S.ev&&S.ev.id==='time'?90:45;
+  V.innerHTML=`<section class="card"><div class="qhud"><div class="row" style="gap:8px;justify-content:flex-start"><span class="chip ${lv[2]}">${lv[0]} • ${AR(lv[1])} نقطة</span>${S.ev?`<span class="chip evtag">${S.ev.ic} ${S.ev.t}</span>`:''}</div>
+   <span class="hint" style="font-weight:800">${S.st.t}</span><div class="dots" aria-label="السؤال ${AR(S.i+1)} من ٤">${dots}</div>${S.timer?`<div class="ring" id="ring" style="--p:100"><span id="tm">${AR(T)}</span></div>`:''}</div>
+  <div class="pitch" aria-hidden="true"><div class="goal"></div><div class="keeper" id="kp">🧤</div><div class="ball" id="ball">⚽</div><div class="pmsg" id="pmsg"></div></div>
+  <div class="qcard"><p class="q">${esc(q[1])}</p></div>
+  <div class="opts">${opts.map((o,j)=>`<button class="opt o${j}" data-c="${o.c?1:0}"><span class="k">${['▲','◆','●','■'][j]}</span><span>${esc(o.t)}</span></button>`).join('')}</div></section>`;
+  V.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b));
+}
+function startTimer(){
+  if(!S.timer)return;const T=S.ev&&S.ev.id==='time'?90:45;S.left=T;
+  S.t=setInterval(()=>{S.left--;const el=document.getElementById('tm'),rg=document.getElementById('ring');if(el)el.textContent=AR(S.left);if(rg)rg.style.setProperty('--p',S.left/T*100);if(S.left<=0){stopT();answer(null,true)}},1000);
+}
+function kick(goal){
+  const ball=document.getElementById('ball'),kp=document.getElementById('kp'),m=document.getElementById('pmsg');if(!ball)return;
+  kp.style.top=goal?'2px':'28px';
+  requestAnimationFrame(()=>{ball.classList.add(goal?'shot':'saved');m.textContent=goal?'هدف!':'تصدّى الحارس!';m.classList.add('on')});
+}
+function answer(b,timeout){
+  const q=S.st.q[S.i],lv=LV[q[0]];
+  const good=b&&b.dataset.c==='1';
+  if(!good&&b&&S.ev&&S.ev.id==='retry'&&S.tries===0){S.tries=1;b.classList.add('no');b.disabled=true;return}
+  stopT();
+  V.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(o.dataset.c==='1')o.classList.add('ok')});
+  if(b&&!good)b.classList.add('no');
+  let gain=0;
+  if(good){S.ok++;S.goals++;gain=lv[1];if(S.ev&&S.ev.id==='x2')gain*=2;if(S.tries)gain=Math.round(gain/2);if(S.ev&&S.ev.id==='cap')gain+=10}
+  if(S.ev&&S.ev.id==='move')gain+=5;
+  S.pts+=gain;S.res[S.i]=good;
+  kick(good);
+  const last=S.i===3;
+  setTimeout(()=>{
+    if(good)confetti();
+    modal(good?'good':'bad',good?'sp-cele.png':'sp-book.png',`<h3>${good?'هدف! إجابة صحيحة':(timeout?'انتهى الوقت':'تصدّى الحارس')}</h3>${gain?`<span class="gain">+${AR(gain)} نقطة لفصل ${AR(S.cls)}</span>`:''}<p style="margin:0;font-size:17px"><b>التوضيح:</b> ${esc(q[3])}</p><div><button class="b3 ${last?'g':''}" id="nx">${last?'نتيجة المحطة':'السؤال التالي'}</button></div>`);
+    const nx=document.getElementById('nx');nx.focus();nx.onclick=()=>{M.innerHTML='';if(last)finish();else{S.i++;ask()}};
+  },1300);
+}
+
+function b64e(str){const b=new TextEncoder().encode(str);let bin='';b.forEach(x=>bin+=String.fromCharCode(x));return btoa(bin).replace(/=+$/,'')}
+function b64d(t){const bin=atob(t);return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}
+function csum(t){let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%46649;return h.toString(36)}
+function encCode(c,n,r){const o={c,n,p:r.pts,g:r.goals||0,s:{}};for(const k in r.st)o.s[k]=[r.st[k].ok,r.st[k].stars];const t=b64e(JSON.stringify(o));return 'MD-'+t+'-'+csum(t)}
+function decCode(code){const m=String(code).trim().match(/^MD-([A-Za-z0-9+/]+)-([0-9a-z]+)$/);if(!m||csum(m[1])!==m[2])return null;try{const o=JSON.parse(b64d(m[1]));if(!o.c||!o.n)return null;return o}catch(e){return null}}
+function importCode(o){mem.players=mem.players||{};const P=mem.players[o.c]||(mem.players[o.c]={});const st={};for(const k in o.s)st[k]={ok:o.s[k][0],stars:o.s[k][1],tries:1,last:o.s[k][0]};P[o.n]={pts:o.p||0,goals:o.g||0,st,imp:true};save()}
+function sendResult(){const el=document.getElementById('sv');const r=prec(S.cls,S.name);
+  api('POST','',{cls:S.cls,name:S.name,pts:r.pts,goals:r.goals||0,st:r.st}).then(()=>{LEAGUE=null;if(el){el.style.color='#5ff0a0';el.textContent='✔ حُفظت نتيجتك على هذا الجهاز'}})
+  .catch(()=>{if(el){el.style.color='#ff8f8f';el.innerHTML='لم تُحفظ النتيجة، تأكدي من الإنترنت. <button class="pill" id="rt">إعادة المحاولة</button>';document.getElementById('rt').onclick=()=>{el.textContent='جارٍ الحفظ…';sendResult()}}})}
+function upd(r,stars){const prev=r.st[S.st.id];r.pts+=S.pts;r.goals=(r.goals||0)+S.goals;
+  r.st[S.st.id]={ok:Math.max(S.ok,prev?prev.ok:0),stars:Math.max(stars,prev?prev.stars:0),tries:(prev?prev.tries:0)+1,last:S.ok}}
+function finish(){
+  const stars=S.ok===4?3:S.ok>=3?2:S.ok>=2?1:0;
+  upd(rec(S.cls),stars);if(S.name)upd(prec(S.cls,S.name),stars);
+  save();hud(clsHud());if(stars>=2)confetti();
+  const who=S.name?`${esc(S.name)} (فصل ${AR(S.cls)})`:`فصل ${AR(S.cls)}`;
+  V.innerHTML=`<section class="card"><div class="res"><div class="pic"><img src="${stars>=2?'sp-cele.png':'sp-book.png'}" alt=""></div>
+  <div style="display:grid;gap:12px"><h2 style="margin:0">${IC.star} ${S.st.t}</h2>
+   <div class="bigstars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3-stars)}</span></div>
+   <p style="margin:0;font-size:19px;font-weight:800">سجّلت ${who} ${AR(S.goals)} أهداف من ٤، وجمعت ${AR(S.pts)} نقطة.</p>
+   <p class="hint" style="margin:0">${S.ok<3?'توصية: نفّذي فعالية المحطة العملية، ثم أعيدي المباراة.':'أحسنتِ! انتقلي إلى المباراة التالية.'}</p>
+   <div class="act"><h4>${IC.flask} فعالية المباراة: نشاط عملي</h4><p style="margin:0">${esc(S.st.a)}</p></div>
+   ${S.name?`<p id="sv" style="margin:0;font-weight:800;color:#ffd166">جارٍ حفظ نتيجتك…</p>`:''}
+   <div class="row" style="justify-content:flex-start"><button class="b3 g" id="bd">${IC.map} العودة إلى الملعب</button><button class="b3 w" id="again">إعادة المباراة</button></div></div></div></section>`;
+  document.getElementById('bd').onclick=board;
+  document.getElementById('again').onclick=()=>startSt(BANK[S.grade].stations.indexOf(S.st));
+  if(S.name)sendResult();
+}
+function pinForm(msg){
+  hud();V.innerHTML=`<section class="card" style="max-width:520px;margin:0 auto"><h2>${IC.clip} تقرير المعلمة</h2>
+   <form id="pf" style="display:grid;gap:12px" novalidate><label for="pin" style="font-weight:800;font-size:18px">رمز المعلمة</label>
+   <input id="pin" type="password" inputmode="numeric" autocomplete="off" style="font-family:inherit;font-size:22px;padding:12px 16px;border-radius:14px;border:3px solid #39d36f;background:#fff;color:#15233f;letter-spacing:6px">
+   <span id="pe" style="color:#ff8f8f;font-weight:800;min-height:1.4em">${msg||''}</span><div><button class="b3 g" type="submit">دخول</button></div></form></section>`;
+  const f=document.getElementById('pf'),i=document.getElementById('pin');i.focus();
+  f.onsubmit=async e=>{e.preventDefault();PIN=i.value.trim();document.getElementById('pe').textContent='جارٍ التحقق…';
+    try{await api('GET','?mode=check');try{sessionStorage.setItem('tpin',PIN)}catch(_){}report()}catch(err){PIN=null;document.getElementById('pe').textContent=err.status===401?'الرمز غير صحيح.':'تعذّر الاتصال، حاولي مرة أخرى.'}};
+}
+function loadXlsx(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function exportXlsx(rowsSrv){
+  const btn=document.getElementById('xl');const old=btn.textContent;btn.textContent='جارٍ التجهيز…';
+  try{await loadXlsx()}catch(e){btn.textContent='تعذّر التحميل، تأكدي من الإنترنت';setTimeout(()=>btn.textContent=old,3000);return}
+  const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
+  const gName=c=>BANK[+c.split('/')[1]]?BANK[+c.split('/')[1]].name:'';
+  const sorted=rowsSrv.slice().sort((a,b)=>a.cls.localeCompare(b.cls)||(b.pts-a.pts));
+  // ورقة 1: جميع الطالبات
+  const all=sorted.map((r,i)=>{const g=+r.cls.split('/')[1],sts=BANK[g]?BANK[g].stations:[];const pl=sts.filter(st=>(r.st||{})[st.id]);
+    const ok=pl.reduce((a,st)=>a+r.st[st.id].ok,0);const weak=pl.slice().sort((a,b)=>r.st[a.id].ok-r.st[b.id].ok)[0];
+    return {'م':i+1,'اسم الطالبة':r.name,'الصف':gName(r.cls),'الفصل':r.cls,'المباريات المنجزة':pl.length,'عدد المباريات':sts.length,
+      'الإجابات الصحيحة':ok,'من':pl.length*4,'نسبة الإتقان %':pl.length?Math.round(ok/(pl.length*4)*100):0,
+      'النجوم':pl.reduce((a,st)=>a+r.st[st.id].stars,0),'الأهداف':r.goals||0,'النقاط':r.pts||0,
+      'تحتاج علاجًا في':weak&&r.st[weak.id].ok<3?weak.t:'—','آخر لعب':r.updated?new Date(r.updated).toLocaleDateString('en-GB'):''}});
+  const ws=XLSX.utils.json_to_sheet(all);ws['!cols']=[{wch:5},{wch:26},{wch:14},{wch:7},{wch:10},{wch:10},{wch:10},{wch:6},{wch:11},{wch:8},{wch:8},{wch:8},{wch:30},{wch:12}];
+  ws['!autofilter']={ref:ws['!ref']};XLSX.utils.book_append_sheet(wb,ws,'جميع الطالبات');
+  // ورقة لكل صف: درجة كل طالبة في كل مباراة
+  for(const g of [1,2,3]){const sts=BANK[g].stations;const rs=sorted.filter(r=>+r.cls.split('/')[1]===g);if(!rs.length)continue;
+    const data=rs.map(r=>{const o={'اسم الطالبة':r.name,'الفصل':r.cls};sts.forEach(st=>{const d=(r.st||{})[st.id];o[st.t]=d?d.ok+' / 4':'لم تُلعب'});
+      const pl=sts.filter(st=>(r.st||{})[st.id]);const ok=pl.reduce((a,st)=>a+r.st[st.id].ok,0);o['المجموع']=ok+' / '+(pl.length*4);o['النسبة %']=pl.length?Math.round(ok/(pl.length*4)*100):0;o['النقاط']=r.pts||0;return o});
+    const w=XLSX.utils.json_to_sheet(data);w['!cols']=[{wch:26},{wch:7}].concat(sts.map(()=>({wch:18})),[{wch:10},{wch:9},{wch:8}]);w['!autofilter']={ref:w['!ref']};
+    XLSX.utils.book_append_sheet(wb,w,BANK[g].name)}
+  // ورقة ترتيب الفصول
+  const byC={};rowsSrv.forEach(r=>{const c=byC[r.cls]||(byC[r.cls]={n:0,pts:0,goals:0,ok:0,q:0});c.n++;c.pts+=r.pts||0;c.goals+=r.goals||0;Object.values(r.st||{}).forEach(v=>{c.ok+=v.ok;c.q+=4})});
+  const lg=Object.keys(byC).sort((a,b)=>byC[b].pts-byC[a].pts).map((k,i)=>({'المركز':i+1,'الفصل':k,'الصف':gName(k),'عدد الطالبات':byC[k].n,'النقاط':byC[k].pts,'الأهداف':byC[k].goals,'نسبة الإتقان %':byC[k].q?Math.round(byC[k].ok/byC[k].q*100):0}));
+  const wl=XLSX.utils.json_to_sheet(lg);wl['!cols']=[{wch:7},{wch:7},{wch:14},{wch:12},{wch:9},{wch:9},{wch:12}];XLSX.utils.book_append_sheet(wb,wl,'ترتيب الفصول');
+  const d=new Date();XLSX.writeFile(wb,`تقرير درجات الطالبات - مختبر دوري مهارات العلوم ${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.xlsx`);
+  btn.textContent='✔ تم التحميل';setTimeout(()=>btn.textContent=old,2500);
+}
+async function report(){
+  if(!TEACHER)return home();
+  stopT();hud();
+  if(!PIN)return pinForm();
+  V.innerHTML=`<section class="card"><h2>${IC.clip} تقرير المعلمة</h2><p class="hint">جارٍ تحميل النتائج…</p></section>`;
+  let rowsSrv;try{rowsSrv=(await api('GET')).rows||[]}catch(err){if(err.status===401){PIN=null;try{sessionStorage.removeItem('tpin')}catch(_){}return pinForm('انتهت الجلسة، أدخلي الرمز مرة أخرى.')}V.innerHTML=`<section class="card"><h2>${IC.clip} تقرير المعلمة</h2><p style="color:#ff8f8f;font-weight:800">تعذّر تحميل النتائج. تأكدي من الإنترنت.</p><button class="b3 g" id="re">إعادة المحاولة</button></section>`;document.getElementById('re').onclick=report;return}
+  const byC={};rowsSrv.forEach(r=>{(byC[r.cls]=byC[r.cls]||[]).push(r)});
+  let h=`<section class="card"><div class="row"><h2>${IC.clip} تقرير المعلمة</h2><div class="row" style="gap:8px"><button class="b3 g" id="xl" style="padding:9px 16px;font-size:15px">⬇ تحميل Excel</button><button class="pill" id="rf">تحديث</button></div></div><p class="hint" style="margin-top:-6px">أعلى نسبة إتقان في كل فصل لكل مباراة، ثم نتائج كل طالبة باسمها. عدد الطالبات المسجّلات: ${AR(rowsSrv.length)}</p>`;
+  const rows=rowsSrv.map(r=>{const g=+r.cls.split('/')[1],sts=BANK[g]?BANK[g].stations:[];const played=sts.filter(st=>(r.st||{})[st.id]);const weak=played.slice().sort((a,b)=>r.st[a.id].ok-r.st[b.id].ok)[0];
+    return {key:r.key,c:r.cls,n:r.name,pts:r.pts,gl:r.goals||0,pl:played.length,tot:sts.length,sr:played.reduce((a,st)=>a+r.st[st.id].stars,0),weak:weak&&r.st[weak.id].ok<3?weak.t:'—',up:r.updated}}).sort((a,b)=>a.c.localeCompare(b.c)||b.pts-a.pts);
+  h+=`<h3 style="margin:10px 0 8px;color:var(--gold)">نتائج الطالبات بالأسماء (${AR(rows.length)})</h3>${rows.length?`<input id="q" placeholder="ابحثي باسم الطالبة أو الفصل" autocomplete="off"><div class="scards" id="scl" style="margin-top:10px">${rows.map((r,i)=>`<div class="sc" data-s="${esc(r.n+' '+r.c)}"><div class="top"><div><b>${esc(r.n)}</b><div class="hint">فصل ${AR(r.c)}${r.up?' • آخر لعب '+AR(new Date(r.up).toLocaleDateString('ar-SA-u-nu-latn',{day:'numeric',month:'numeric'})):''}</div></div><button class="delb" data-del="${i}">حذف</button></div>
+   <div class="stats"><span>المباريات ${AR(r.pl)} من ${AR(r.tot)}</span><span>★ ${AR(r.sr)}</span><span>⚽ ${AR(r.gl)}</span><span>${AR(r.pts)} نقطة</span></div>
+   <div style="font-size:13px">تحتاج علاجًا في: <b class="${r.weak==='—'?'hi':'lo'}" style="font-size:13px">${r.weak}</b></div><div id="dl${i}"></div></div>`).join('')}</div>`:'<p class="hint">لم تسجّل أي طالبة بعد.</p>'}`;
+  for(const g of [1,2,3]){const sts=BANK[g].stations;
+    h+=`<h3 style="margin:16px 0 6px;color:var(--gold)">${BANK[g].name}</h3><div class="tw"><table><thead><tr><th>المباراة (الدرس)</th>${[1,2,3].map(s=>`<th>${AR(ck(g,s))}</th>`).join('')}</tr></thead><tbody>${sts.map(st=>`<tr><td>${st.t}</td>${[1,2,3].map(s=>{const all=(byC[ck(g,s)]||[]).map(x=>(x.st||{})[st.id]).filter(Boolean);if(!all.length)return '<td class="hint">لم تُلعب</td>';const p=Math.round(all.reduce((a,x)=>a+x.ok,0)/all.length*25);return `<td class="${p<50?'lo':p<75?'mid':'hi'}">${AR(p)}٪ <small class="hint">(${AR(all.length)})</small></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
+  h+=`<div class="row" style="margin-top:18px;justify-content:flex-start" id="rz"><button class="b3 w" id="rs">مسح جميع النتائج</button><button class="pill" id="lo">خروج</button></div></section>`;
+  V.innerHTML=h;
+  document.getElementById('rf').onclick=report;
+  document.getElementById('xl').onclick=()=>exportXlsx(rowsSrv);
+  const q=document.getElementById('q');if(q)q.oninput=()=>{const v=q.value.trim();V.querySelectorAll('.sc').forEach(c=>c.hidden=v&&!c.dataset.s.includes(v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))))};
+  document.getElementById('lo').onclick=()=>{PIN=null;try{sessionStorage.removeItem('tpin')}catch(_){}home()};
+  V.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.del],cell=document.getElementById('dl'+b.dataset.del);
+    cell.innerHTML=`<div class="row" style="justify-content:flex-start;background:rgba(217,83,79,.25);border-radius:10px;padding:8px"><span style="font-weight:800">حذف نتيجة ${esc(r.n)} نهائيًا؟</span><button class="delb" id="dy">نعم، احذفي</button><button class="pill" id="dn">إلغاء</button></div>`;
+    document.getElementById('dn').onclick=report;
+    document.getElementById('dy').onclick=async()=>{cell.textContent='جارٍ الحذف…';try{await api('DELETE','?key='+encodeURIComponent(r.key));LEAGUE=null;report()}catch(e){cell.textContent='تعذّر الحذف'}}});
+  document.getElementById('rs').onclick=()=>{document.getElementById('rz').innerHTML=`<span style="font-weight:800">هل تريدين مسح نتائج جميع الطالبات نهائيًا؟</span><button class="b3" style="background:var(--coral);box-shadow:0 6px 0 var(--coral-d)" id="y">نعم، امسحي الكل</button><button class="b3 w" id="n">إلغاء</button>`;
+   document.getElementById('y').onclick=async()=>{try{await api('DELETE','?all=1');mem={};save();LEAGUE=null;report()}catch(e){report()}};document.getElementById('n').onclick=report};
+}
+home();
+</script>
+
+</body></html>
+
